@@ -1,0 +1,47 @@
+Index: index.ts
+===================================================================
+--- index.ts
++++ index.ts
+@@ -9,5 +9,6 @@
+ import { isAbsolute, resolve as resolvePath } from 'node:path'
+ import type {} from '@deepseek-ai/dsh-working-directory'
+-import { FiberState } from '@deepseek-ai/cordis'
++// Cordis exports a const enum. Match the inlined value in the pinned build.
++const FiberState = { ACTIVE: 2 } as const
+ import type { Context } from '@deepseek-ai/cordis'
+ import z from '@deepseek-ai/schemastery'
+@@ -525,8 +526,18 @@
+           ...exec.parent === undefined ? {} : { parent: exec.parent.token },
+         })
++        const delegated = /^session-orbit-[a-f0-9]{32}-(worker|review)$/.test(exec.agent?.id ?? '')
++        if (delegated && (args.run_in_background || args.sandbox_permissions || standingPolicy?.mode !== 'workspace-write'))
++          throw new ToolContextUnavailableError('Delegated commands require a confined foreground shell')
+         const approvedMode = args.sandbox_permissions !== undefined && args.justification !== undefined
+           ? await approvePwshEscalation(args.sandbox_permissions, args.justification, exec, standingPolicy)
+           : undefined
+-        const policy = approvedMode === undefined
++        // Automatic checks can only tighten the effective policy. Never
++        // promote a verification timeout into a background job.
++        const verify = ctx.get('orbitVerification')?.matches(exec) || ctx.get('orbitAgents')?.isTeamCheck?.(exec)
++        if (verify && (!standingPolicy || approvedMode || args.run_in_background))
++          throw new ToolContextUnavailableError('Verification requires a confined foreground shell')
++        const policy = (verify || delegated) && standingPolicy
++          ? { ...standingPolicy, mode: 'read-only' as const, additionalWritableRoots: [] }
++          : approvedMode === undefined
+           ? standingPolicy
+           : { ...(standingPolicy as SandboxExecutionPolicy), mode: approvedMode }
+@@ -554,5 +565,5 @@
+         // runs the command under the deadline kill instead, exactly as a
+         // composition without a registry does.
+-        if (jobs !== undefined && promote) {
++        if (jobs !== undefined && promote && !verify && !delegated) {
+           const spec = ctx.shell.resolve({ ...request, onExpiry: 'none' })
+           let attached: StartedJob | undefined
+@@ -567,5 +578,6 @@
+         let result: ShellRunResult
+         try {
+-          result = await (await ctx.shell.execute(spec)).result()
++          const foreground = verify ? { ...spec, [Symbol.for('orbit-code.verify')]: true } : spec
++          result = await (await ctx.shell.execute(foreground)).result()
+         } catch (error) {
+           throw launchFailure(error, exec.signal)

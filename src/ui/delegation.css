@@ -1,0 +1,132 @@
+#root .oc-delegation {
+  padding:12px 14px 14px;
+  border:1px solid var(--orbit-line);
+  border-radius:12px;
+  background:var(--orbit-surface);
+  font:480 13px/1.5 var(--dsw-font-family);
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+#root .oc-delegation h2 { margin:0; font-size:13.5px; font-weight:680; letter-spacing:-.015em; }
+#root .oc-delegation p { margin:2px 0 0; color:var(--orbit-secondary); }
+#root .oc-delegation > .od-line p { font-size:12px; }
+#root .oc-delegation :is(.od-line,.od-actions,.od-stats,.od-review) {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px 10px;
+}
+#root .oc-delegation .od-line { justify-content:space-between; }
+#root .oc-delegation .od-actions { gap:4px; justify-content:flex-end; margin-inline-start:auto; }
+#root .oc-delegation button.od-primary { background:var(--qc-action); color:var(--qc-on-action); padding:5px 13px; }
+/* On the board itself, New session stays the single filled action. */
+#root .oc-delegation > .od-line > .od-actions > button { padding:4px 11px; border-color:var(--orbit-line); white-space:nowrap; }
+#root .oc-delegation > .od-line > .od-actions > button.od-primary { background:var(--orbit-tint); border-color:transparent; color:var(--orbit-accent); }
+#root .oc-delegation button.od-primary:focus-visible { outline-color:var(--qc-on-action); outline-offset:-4px; }
+#root .oc-delegation :is([role="alert"],button.od-cancel) { color:var(--oc-bad); }
+#root .oc-delegation [role="alert"] { margin-block-start:10px; }
+
+#root .oc-delegation dialog {
+  box-sizing:border-box;
+  margin:auto;
+  width:min(32rem,calc(100% - 28px));
+  max-height:90dvh;
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:clamp(16px,4vw,24px);
+  background:var(--orbit-surface);
+  color:var(--orbit-ink);
+  color-scheme:light;
+}
+body[data-ds-dark-theme] #root .oc-delegation dialog { color-scheme:dark; }
+.oc-delegation dialog::backdrop { overflow:hidden; overscroll-behavior:contain; }
+#root .oc-delegation > dialog h2 { font-size:17px; letter-spacing:-.025em; }
+#root .oc-delegation form { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+#root .oc-delegation form span { font-weight:400; color:var(--orbit-secondary); }
+#root .oc-delegation label { font-weight:550; }
+#root .oc-delegation .od-limits { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+#root .oc-delegation :is(select,textarea,input[type="number"]) {
+  display:block;
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  min-height:38px;
+  padding:8px 10px;
+  margin-block-start:5px;
+  background:var(--orbit-page);
+  color:var(--orbit-ink);
+  border:1px solid var(--orbit-input);
+  border-radius:9px;
+  font:400 14px/1.5 var(--dsw-font-family);
+}
+#root .oc-delegation textarea { resize:vertical; min-height:5rem; }
+#root .oc-delegation .od-review { flex-wrap:nowrap; cursor:pointer; min-height:28px; }
+#root .oc-delegation input[type="checkbox"] {
+  flex:none;
+  width:17px;
+  height:17px;
+  margin:0;
+  accent-color:var(--orbit-accent);
+}
+#root .oc-delegation :is(select,textarea,input,summary):focus-visible {
+  outline:2px solid var(--orbit-accent);
+  outline-offset:2px;
+}
+#root .oc-delegation form :is(select,textarea,input):user-invalid { border-color:var(--oc-bad); }
+#root .oc-delegation .od-identity { font-size:12px; user-select:text; }
+
+#root .oc-delegation ul { margin:0; padding:0; list-style:none; }
+#root .oc-delegation .od-runs { display:grid; grid-template-columns:minmax(0,1fr); margin-block-start:10px; }
+#root .oc-delegation .od-card {
+  padding-block:10px 4px;
+  border-block-start:1px solid var(--orbit-line);
+}
+#root .oc-delegation .od-card strong {
+  font-size:13px;
+  font-weight:640;
+  min-width:0;
+  flex:1;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+#root .oc-delegation .od-state { text-transform:capitalize; font-weight:550; color:var(--orbit-secondary); }
+#root .oc-delegation .od-state:is([data-status="running"],[data-status="reviewing"],[data-status="preparing"]) { color:var(--orbit-accent); }
+#root .oc-delegation .od-state:is([data-status="blocked"],[data-status="interrupted"]) { color:var(--oc-warn); }
+#root .oc-delegation .od-state[data-status="failed"] { color:var(--oc-bad); }
+#root .oc-delegation .od-stats { margin-block:5px; gap:3px 16px; }
+#root .oc-delegation :is(.od-stats,.od-card p,dl) { font-size:12px; color:var(--orbit-secondary); }
+#root .oc-delegation .od-card p { margin-block-end:4px; }
+#root .oc-delegation :is(summary,button.od-more,.od-card button:not(.od-cancel)) { color:var(--orbit-accent); }
+#root .oc-delegation button.od-more { margin-block-start:6px; }
+#root .oc-delegation details[open] { width:100%; }
+#root .oc-delegation summary { width:fit-content; min-height:32px; line-height:32px; cursor:pointer; font-weight:500; }
+#root .oc-delegation dl {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  gap:5px 14px;
+  margin:4px 0;
+  padding:12px;
+  border-radius:10px;
+  background:var(--orbit-page);
+}
+#root .oc-delegation dd { color:var(--orbit-ink); margin:0; user-select:text; }
+#root .oc-delegation code { white-space:pre-wrap; font:inherit; font-family:var(--ds-font-family-code); user-select:all; }
+#root .oc-delegation code.od-id { color:var(--orbit-secondary); font-size:12px; }
+@media (hover:hover) {
+  #root .oc-delegation button:not(.od-primary):enabled:hover { background:var(--orbit-soft); }
+  #root .oc-delegation button.od-primary:enabled:hover { background:var(--qc-action-hover); }
+  #root .oc-delegation > .od-line > .od-actions > button.od-primary:enabled:hover { background:color-mix(in srgb,var(--orbit-accent) 20%,transparent); }
+  #root .oc-delegation summary:hover { text-decoration:underline; }
+}
+@container (max-width:420px) {
+  #root .oc-delegation > .od-line { gap:10px; }
+  #root .oc-delegation > .od-line > .od-actions { flex:1 1 100%; gap:6px; }
+  #root .oc-delegation > .od-line > .od-actions > button { flex:1; justify-content:center; }
+  #root .oc-delegation .od-card .od-actions { margin-inline-start:0; justify-content:flex-start; }
+}
+@media (pointer:coarse) {
+  #root .oc-delegation :is(button,select,summary,.od-review,input[type="number"]) { min-height:44px; }
+  #root .oc-delegation summary { line-height:44px; }
+  #root .oc-delegation :is(select,textarea,input[type="number"]) { font-size:16px; }
+}

@@ -1,0 +1,148 @@
+Index: agent.ts
+===================================================================
+--- agent.ts
++++ agent.ts
+@@ -70,4 +70,5 @@
+     assembly: PromptAssembly
+     selection: Readonly<ModelSelection>
++    adaptive?: { original: Readonly<ModelSelection>; signal: AbortSignal; escalated: boolean; configure: import('@deepseek-ai/dsh-llm').ConfigureCall; preserve(config: LlmCallConfig): void }
+     /** Entries the step declared; its tool batch and program calls execute only these. */
+     toolStep: ToolStep
+@@ -167,4 +168,8 @@
+ 
+   send(message: UserMessage, target: InboxTarget, wakeup: boolean): void {
++    if (wakeup && /^session-orbit-[a-f0-9]{32}-(worker|review)$/.test(this.session.id) &&
++        !this.loopCtx.get('orbitAgents')?.admits(this, message)) {
++      throw new Error('This delegated session is for inspection. Start follow-up work from Agents.')
++    }
+     // Waking input cannot join an aborted activity, so it starts the next turn.
+     // Captured before the insertion so a reentrant cancel from a splice observer cannot reclassify it.
+@@ -276,5 +281,7 @@
+   private async kick(): Promise<void> {
+     try {
+-      while (await this.turn()) {}
++      const review = this.loopCtx.get('orbitReviewFollowup')
++      const turn = () => this.turn()
++      while (await (review ? review.runTurn(this, turn) : turn())) {}
+     } catch (_error) {
+       // Reported failures and cancellation are contained at the driver boundary.
+@@ -294,9 +301,17 @@
+     const signal = this.phase.abort.signal
+     const claimed = this.inbox.claim(target, position.turn)
+-    const selection = this.model.current()
+-    if (selection === undefined) {
++    const original = this.model.current()
++    if (original === undefined) {
+       throw new Error(`agent "${this.id}" has no provider/model: set AgentOptions.provider and AgentOptions.model or record a model selection`)
+     }
+-    const toolStep = ToolStep.capture(this.loopCtx.tools, this)
++    // A managed worktree session must never regain the ordinary tool set
++    // on a resumed, disabled or interrupted run.
++    const managed = /^session-orbit-[a-f0-9]{32}-(worker|review)$/.test(this.session.id)
++    const bounded = !managed && this.loopCtx.get('orbitReviewFollowup')?.registryFor(this, claimed, position)
++    const registry = managed ? this.loopCtx.get('orbitAgents')?.registryFor(this, claimed, position) : bounded || this.loopCtx.tools
++    if (!registry) throw new Error('Delegation is unavailable')
++    const adaptive = managed || bounded ? undefined : this.loopCtx.get('orbitAdaptive')?.select(this, original, claimed, position, signal)
++    const selection = adaptive?.selection ?? original
++    const toolStep = ToolStep.capture(registry, this)
+     const assembly = await this.loopCtx.systemPrompt.assemble({ ...assembleContextFor(this, signal), modelSelection: selection, toolStep })
+     signal.throwIfAborted()
+@@ -314,5 +329,5 @@
+     signal.throwIfAborted()
+     if (decision.kind === 'reject') return decision
+-    return { ...decision, assembly, selection, toolStep }
++    return { ...decision, assembly, selection, toolStep, adaptive }
+   }
+ 
+@@ -432,8 +447,8 @@
+     signal.throwIfAborted()
+ 
+-    const { assembly } = decision
++    const { assembly, adaptive } = decision
+     let firstAttempt = true
+     while (true) {
+-      const { config, preparedCall } = await this.prepareRequest(turn, step, decision.selection, signal)
++      const { config, preparedCall } = await this.prepareRequest(turn, step, decision.selection, signal, adaptive?.configure)
+       const currentContext = this.loopCtx.systemPrompt.refreshContext(assembly, {
+         ...assembleContextFor(this, signal), modelSelection: decision.selection,
+@@ -464,5 +479,11 @@
+       }
+       firstAttempt = false
+-      const request = this.buildRequest(config, preparedCall, assembly.tools, { turn, step }, startsRequestSeries, signal)
++      // QomposerChat only projects onto the transient request. No system or
++      // user events are appended and auxiliary calls never traverse here.
++      const recall = this.loopCtx.get('orbitRecall')
++      const overlay = recall ? await recall.prepare(this, adaptive?.original ?? config, signal) : undefined
++      signal.throwIfAborted()
++      adaptive?.preserve(config)
++      const request = this.buildRequest(config, preparedCall, assembly.tools, { turn, step }, startsRequestSeries, adaptive?.signal ?? signal, overlay, adaptive?.escalated)
+       const live = new AssistantStreamAttempt(
+         this.session.id,
+@@ -494,5 +515,8 @@
+           )
+         }
+-        action = await this.dispatch.waterfall(
++        // A temporary model has no retry or overflow-recovery allowance.
++        // Suppress recovery *before* plugins can log a retry or run a summary.
++        action = adaptive?.escalated && (finish.kind === 'error' || finish.kind === 'aborted' || finish.kind === 'max-tokens')
++          ? undefined : await this.dispatch.waterfall(
+           'agent/request-finish', {
+             turn,
+@@ -504,5 +528,5 @@
+             startTime,
+             endTime,
+-            retryPolicy: preparedCall?.retryPolicy,
++            retryPolicy: adaptive?.escalated ? undefined : preparedCall?.retryPolicy,
+             signal,
+           },
+@@ -527,4 +551,5 @@
+                   },
+                 }),
++                ...adaptive?.escalated ? { orbitEscalated: true } : {},
+                 interrupted: true,
+                 ...live.usage === undefined ? {} : { usage: live.usage },
+@@ -553,5 +578,5 @@
+       }
+       try {
+-        if (action?.kind === 'retry') {
++        if (action?.kind === 'retry' && !adaptive?.escalated) {
+           if (!live.ended) {
+             live.settle(
+@@ -582,4 +607,5 @@
+             step,
+             message,
++            ...adaptive?.escalated ? { orbitEscalated: true } : {},
+             ...live.usage === undefined ? {} : { usage: live.usage },
+             stream: live.stream,
+@@ -620,4 +646,5 @@
+     selection: Readonly<ModelSelection>,
+     signal: AbortSignal,
++    configure?: import('@deepseek-ai/dsh-llm').ConfigureCall,
+   ): Promise<{ config: LlmCallConfig; preparedCall?: PreparedLlmCall }> {
+     const { session } = this
+@@ -646,5 +673,5 @@
+     let preparedCall: PreparedLlmCall | undefined
+     try {
+-      preparedCall = await this.loopCtx.llm.prepareCall(proposedConfig, signal)
++      preparedCall = await this.loopCtx.llm.prepareCall(proposedConfig, signal, configure)
+       config = preparedCall.config
+     } catch (error: unknown) {
+@@ -665,4 +692,6 @@
+     startsRequestSeries: boolean,
+     signal: AbortSignal,
++    overlay?: (messages: Message[]) => void,
++    escalated?: boolean,
+   ): GenerateOptions {
+     const { session } = this
+@@ -670,4 +699,5 @@
+     const header = canonicalHeader({
+       config,
++      ...escalated ? { orbitEscalated: true } : {},
+       ...preparedCall === undefined ? {} : { adapterDefaults: preparedCall.adapterDefaults },
+       ...tools.length > 0 ? { tools } : {},
+@@ -731,4 +761,5 @@
+     deepFreeze(header)
+     const boundaryMessages = session.deriveMessages()
++    overlay?.(boundaryMessages)
+     for (const message of boundaryMessages) {
+       if (this.frozenMessages.has(message)) continue

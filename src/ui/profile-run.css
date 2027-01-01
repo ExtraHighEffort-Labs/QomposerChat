@@ -1,0 +1,83 @@
+#root .opr-dialog .opr-run {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:1rem;
+  min-inline-size:0;
+  margin:0;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+  user-select:text;
+}
+#root .opr-dialog .opr-run :is(h2,p,fieldset,legend) { margin:0; padding:0; }
+#root .opr-dialog .opr-run h2 { font-size:1rem; letter-spacing:-.01em; }
+#root .opr-dialog .opr-run :is(p,small) { color:var(--orbit-secondary); font-size:.8125rem; }
+#root .opr-dialog .opr-run :is(strong,legend) { color:var(--orbit-ink); font-weight:600; }
+#root .opr-dialog .opr-run :is(h2,strong,div) + p { margin-block-start:.25rem; }
+#root .opr-dialog .opr-run :is(.opr-run-field,.opr-run-scope) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:.25rem;
+}
+#root .opr-dialog .opr-run .opr-run-scope {
+  padding:.75rem;
+  border:1px solid var(--orbit-line);
+  background:var(--orbit-page);
+  border-radius:11px;
+}
+#root .opr-dialog .opr-run :is(code,textarea[name="files"]) { font-family:var(--ds-font-family-code,monospace); }
+#root .opr-dialog .opr-run .opr-run-text {
+  display:block;
+  margin-block-start:.25rem;
+  white-space:pre-wrap;
+  unicode-bidi:plaintext;
+  overflow-wrap:anywhere;
+  font-size:.875rem;
+  user-select:text;
+}
+#root .opr-dialog .opr-run fieldset { border:0; min-inline-size:0; }
+#root .opr-dialog .opr-run-limits {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));
+  gap:.75rem;
+  margin-block-start:.5rem;
+}
+#root .opr-dialog .opr-run-field :is(select,textarea,input) {
+  margin:0;
+  min-inline-size:0;
+  max-inline-size:100%;
+}
+#root .opr-dialog .opr-run-field :is(:user-invalid,[aria-invalid="true"]) { border-color:var(--oc-bad); }
+#root .opr-dialog .opr-run .opr-run-error { color:var(--oc-bad); }
+#root .opr-dialog .opr-run .opr-run-choice {
+  display:flex;
+  align-items:center;
+  gap:.625rem;
+  min-block-size:2.375rem;
+  font-weight:400;
+  cursor:pointer;
+}
+#root .opr-dialog .opr-run-limits + .opr-run-choice { margin-block-start:.5rem; }
+#root .opr-dialog .opr-run .opr-run-consent {
+  background:var(--orbit-tint);
+  padding:.75rem;
+  border-radius:11px;
+  font-weight:550;
+}
+#root .opr-dialog .opr-run .opr-run-choice:has(input:disabled) { cursor:default; }
+#root .opr-dialog .opr-run-actions {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:.5rem;
+  padding-block-start:.875rem;
+  border-block-start:1px solid var(--orbit-line);
+}
+#root .opr-dialog .opr-run :is(input,select,textarea,[tabindex]):focus-visible {
+  outline:2px solid var(--orbit-accent);
+  outline-offset:2px;
+}
+@media (pointer:coarse) {
+  #root .opr-dialog .opr-run :is(button,.opr-run-choice,select,input[type="number"]) { min-block-size:48px; }
+  #root .opr-dialog .opr-run-field :is(input,textarea,select) { font-size:max(1rem,16px); }
+}

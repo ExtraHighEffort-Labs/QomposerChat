@@ -1,0 +1,18 @@
+Index: index.ts
+===================================================================
+--- index.ts
++++ index.ts
+@@ -8,5 +8,5 @@
+ 
+ import { Context, Service } from '@deepseek-ai/cordis'
+-import { deepFreeze, snapshotJsonValue } from '@deepseek-ai/dsh-util-values'
++import { deepFreeze, snapshotJsonValue, snapshotResultJson } from '@deepseek-ai/dsh-util-values'
+ import { scopeOf, scopeTarget } from '@deepseek-ai/dsh-scope'
+ import type { Scoped } from '@deepseek-ai/dsh-scope'
+@@ -185,5 +185,5 @@
+   const surfaceOp = opts?.surfaceOp
+   const sourceEventSeqs = opts?.sourceEventSeqs
+-  const dataSnapshot = snapshotJsonValue(data)
++  const dataSnapshot = type === 'tool/result' ? snapshotResultJson(data) : snapshotJsonValue(data)
+   if (dataSnapshot === undefined) throw new Error(`${subject} carries non-JSON-serializable data`)
+   const surface = snapshotJsonValue({

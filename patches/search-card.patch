@@ -1,0 +1,54 @@
+Index: presentation.ts
+===================================================================
+--- presentation.ts
++++ presentation.ts
+@@ -71,5 +71,24 @@
+-/** The serialized UTF-8 byte size of one meta payload (the size persisted and re-sent). */
+-function metaBytes(meta: SearchMeta): number {
+-  return Buffer.byteLength(JSON.stringify(meta), 'utf8')
++/** The serialized UTF-8 size of a card or one of its top-level items. */
++function jsonBytes(value: SearchMeta | MetaFileMatches | string): number {
++  return Buffer.byteLength(JSON.stringify(value), 'utf8')
++}
++
++// The empty card already includes both brackets. Each item adds its JSON and,
++// after the first, one comma. Keep the first item even if it alone exceeds the cap.
++function fittingPrefix<T extends MetaFileMatches | string>(items: T[], budget: number, excess: number): T[] {
++  if (items.length <= 1) return items.slice()
++  // Near the cap, subtract the short suffix instead of measuring every retained item.
++  if (excess < budget) {
++    let end = items.length
++    while (end > 1 && excess > 0) excess -= jsonBytes(items[--end]!) + 1
++    return items.slice(0, end)
++  }
++  let count = 0
++  for (const item of items) {
++    budget -= jsonBytes(item) + (count === 0 ? 0 : 1)
++    if (budget < 0) break
++    count++
++  }
++  return items.slice(0, Math.max(1, count))
+ }
+ 
+@@ -87,11 +106,14 @@
+ function capMetaBytes(meta: SearchMeta, maxMetaBytes: number): SearchMeta {
+-  if (metaBytes(meta) <= maxMetaBytes) return meta
++  const size = jsonBytes(meta)
++  if (size <= maxMetaBytes) return meta
++  // Flipping truncated from false to true saves one byte.
++  const excess = size - maxMetaBytes - (meta.truncated ? 0 : 1)
+   if (meta.shape === 'matches') {
+-    const files = [...meta.files]
+-    while (files.length > 1 && metaBytes({ ...meta, files, truncated: true }) > maxMetaBytes) files.pop()
+-    return { ...meta, files, truncated: true }
++    const capped: SearchMeta = { ...meta, files: [], truncated: true }
++    capped.files = fittingPrefix(meta.files, maxMetaBytes - jsonBytes(capped), excess)
++    return capped
+   }
+-  const paths = [...meta.paths]
+-  while (paths.length > 1 && metaBytes({ ...meta, paths, truncated: true }) > maxMetaBytes) paths.pop()
+-  return { ...meta, paths, truncated: true }
++  const capped: SearchMeta = { ...meta, paths: [], truncated: true }
++  capped.paths = fittingPrefix(meta.paths, maxMetaBytes - jsonBytes(capped), excess)
++  return capped
+ }

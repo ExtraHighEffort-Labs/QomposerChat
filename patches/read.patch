@@ -1,0 +1,21 @@
+Index: read.ts
+===================================================================
+--- read.ts
++++ read.ts
+@@ -6,4 +6,5 @@
+ 
+ import type { Context } from '@deepseek-ai/cordis'
++import { isReadLines } from '@deepseek-ai/dsh-util-values'
+ import { ToolArgsError, defineTool } from '@deepseek-ai/dsh-tools'
+ import type { GenericCallView, ReadResultView, ToolExecution, ToolResult } from '@deepseek-ai/dsh-tools'
+@@ -147,8 +148,9 @@
+       presentationMeta: (_args, value) => {
+         const lang = langFromPath(value.path)
++        const lines = value.lines
+         return {
+           path: value.path,
+           offset: value.offset,
+-          lines: value.lines.map(({ number, text }) => ({ number, text })),
++          lines: isReadLines(lines) ? lines : lines.map(({ number, text }) => ({ number, text })),
+           totalLines: value.totalLines,
+           ...lang === undefined ? {} : { lang },

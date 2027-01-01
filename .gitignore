@@ -1,0 +1,10 @@
+node_modules/
+dist/
+bench/counter/target/
+
+.env
+.env.*
+*.log
+.qomposerchat-beta/
+*.pem
+*.key

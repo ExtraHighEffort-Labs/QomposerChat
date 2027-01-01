@@ -1,0 +1,1114 @@
+/* Warm Editorial. One palette, bridged into every token family the client
+   already reads, then the native surfaces drawn with it. Load this file last.
+
+   1  Palette        layered, so a later theme can replace it without a fight
+   2  Bridges        unlayered; the repeated :root outranks older definitions
+   3  Code surfaces  the editor and terminal keep their stock tokens
+   4  Native UI      settings, plugins, schedules, dialogs, menus, decisions
+   5  Preferences    motion, contrast and forced colors
+
+   Muted, accent and amber are display colors. On the light theme they miss
+   4.5:1 for small text, so text uses caption, accent-ink and amber-ink. */
+@layer qc-palette {
+  body {
+    /* Shared edges for headers, the desk toolbar, reading lanes and inputs. */
+    --qc-edge: 10px;
+    --qc-inset: 6px;
+    --qc-bar: 48px;
+    --qc-tools: 30px;
+    --qc-lane: 1160px;
+    --qc-details-width: 276px;
+    --qc-canvas: #f8f5ee;
+    --qc-rail: #efebe1;
+    --qc-card: #fefdfb;
+    --qc-chip: #f2eee4;
+    --qc-line: rgba(25, 55, 50, .1);
+    --qc-strong: rgba(25, 55, 50, .18);
+    --qc-ink: #162622;
+    --qc-secondary: #4a5a54;
+    --qc-muted: #6c7b75;
+    --qc-action: #193732;
+    --qc-on-action: #faf7ef;
+    --qc-accent: #1f7a5d;
+    --qc-tint: rgba(31, 122, 93, .12);
+    --qc-amber: #c57e18;
+    --qc-danger: #a8402f;
+    --qc-user: #ece6d8;
+    --qc-focus: #1f7a5d;
+    --qc-control-line: #d8d2c4;
+    --qc-stop: #f4dfcf;
+    --qc-on-stop: #7a3214;
+    --qc-stop-hover: #edcfb9;
+    --qc-composer-lift: 0 1px 2px #1626220a, 0 8px 20px -8px #1626221a, 0 26px 48px -28px #1626223d;
+    --qc-font: var(--dsh-font-family-text, "QC Figtree"), "QC Figtree", var(--dsh-font-family-text-default, system-ui), sans-serif;
+    --qc-mono: var(--ds-font-family-code, ui-monospace, monospace);
+    --qc-shadow: 0 10px 28px -8px rgba(22, 38, 34, .14), 0 1px 3px rgba(22, 38, 34, .06);
+
+    --qc-caption: #5b6963;
+    --qc-accent-ink: #196148;
+    --qc-amber-ink: #8a5410;
+    --qc-action-hover: #264d46;
+    --qc-hover: rgba(25, 55, 50, .055);
+    --qc-pressed: rgba(25, 55, 50, .09);
+    --qc-hover-solid: #f5f2ea;
+    --qc-tint-solid: color-mix(in srgb, var(--qc-accent) 12%, var(--qc-card));
+    --qc-amber-tint: color-mix(in srgb, #e3a33a 16%, var(--qc-card));
+    --qc-danger-tint: color-mix(in srgb, var(--qc-danger) 10%, var(--qc-card));
+    --qc-control-off: color-mix(in srgb, var(--qc-ink) 56%, var(--qc-card));
+    --qc-thumb: #fefdfb;
+    --qc-code: #fefdfb;
+    --qc-hot: #e3a33a;
+    --qc-inverse: #193732;
+    --qc-on-inverse: #faf7ef;
+    --qc-on-inverse-accent: #8fdcc0;
+    --qc-on-color: #fff;
+    --qc-art: #e6dfd0;
+    --qc-art-detail: #cfc6b3;
+    --qc-mask: rgba(16, 24, 21, .36);
+    --qc-studio-bg: linear-gradient(180deg, #f2ede1, #eae3d3);
+    --qc-studio-dot: rgba(25, 55, 50, .1);
+    --qc-shadow-sm: 0 1px 2px rgba(22, 38, 34, .05);
+    --qc-shadow-lg: 0 32px 72px -24px rgba(22, 38, 34, .34), 0 4px 14px rgba(22, 38, 34, .07);
+  }
+
+  body[data-ds-dark-theme] {
+    --qc-canvas: #141716;
+    --qc-rail: #1a1e1c;
+    --qc-card: #202523;
+    --qc-chip: #272e2b;
+    --qc-line: rgba(244, 240, 230, .09);
+    --qc-strong: rgba(244, 240, 230, .16);
+    --qc-ink: #f4f0e6;
+    --qc-secondary: #bdc6c0;
+    --qc-muted: #8b9791;
+    --qc-action: #d9efe6;
+    --qc-on-action: #11241f;
+    --qc-accent: #67c5a5;
+    --qc-tint: rgba(103, 197, 165, .15);
+    --qc-amber: #e9b14c;
+    --qc-danger: #f0907a;
+    --qc-user: #26312d;
+    --qc-focus: #67c5a5;
+    --qc-control-line: #3a423e;
+    --qc-stop: #4d372c;
+    --qc-on-stop: #ffd3b5;
+    --qc-stop-hover: #604537;
+    --qc-composer-lift: 0 1px 2px #0003, 0 10px 24px -10px #0006, 0 28px 52px -28px #0009;
+    --qc-shadow: 0 14px 32px -8px rgba(0, 0, 0, .5), 0 1px 3px rgba(0, 0, 0, .3);
+
+    --qc-caption: #9eaaa3;
+    --qc-accent-ink: #67c5a5;
+    --qc-amber-ink: #e9b14c;
+    --qc-action-hover: #edf8f3;
+    --qc-hover: rgba(244, 240, 230, .06);
+    --qc-pressed: rgba(244, 240, 230, .1);
+    --qc-hover-solid: #2b322f;
+    --qc-tint-solid: color-mix(in srgb, var(--qc-accent) 15%, var(--qc-card));
+    --qc-amber-tint: color-mix(in srgb, var(--qc-amber) 14%, var(--qc-card));
+    --qc-danger-tint: color-mix(in srgb, var(--qc-danger) 13%, var(--qc-card));
+    --qc-control-off: color-mix(in srgb, var(--qc-ink) 42%, var(--qc-card));
+    --qc-thumb: #f4f0e6;
+    --qc-code: #1a1e1c;
+    --qc-hot: #e9b14c;
+    --qc-inverse: #313a36;
+    --qc-on-inverse: #f4f0e6;
+    --qc-on-color: #11241f;
+    --qc-art: #3a4540;
+    --qc-art-detail: #5c6963;
+    --qc-mask: rgba(6, 9, 8, .6);
+    --qc-studio-bg: linear-gradient(180deg, #171d1b, #111614);
+    --qc-studio-dot: rgba(244, 240, 230, .075);
+    --qc-shadow-sm: 0 1px 2px rgba(0, 0, 0, .25);
+    --qc-shadow-lg: 0 32px 72px -20px rgba(0, 0, 0, .74), 0 4px 14px rgba(0, 0, 0, .3);
+  }
+
+  @media (pointer: coarse) {
+    body { --qc-tools: 44px; --qc-details-width: 292px; }
+  }
+  @media (max-width: 560px) {
+    body { --qc-edge: 6px; }
+  }
+  @media (prefers-contrast: more) {
+    body {
+      --qc-line: rgba(25, 55, 50, .46);
+      --qc-strong: rgba(25, 55, 50, .68);
+      --qc-muted: #4a5a54;
+      --qc-caption: #43524c;
+      --qc-secondary: #34433e;
+      --qc-accent: #196148;
+      --qc-focus: #0f4634;
+      --qc-amber: #8a5410;
+      --qc-control-off: #56655f;
+    }
+    body[data-ds-dark-theme] {
+      --qc-line: rgba(244, 240, 230, .42);
+      --qc-strong: rgba(244, 240, 230, .64);
+      --qc-muted: #c3ccc6;
+      --qc-caption: #cbd3ce;
+      --qc-secondary: #dce2de;
+      --qc-accent: #8edcc1;
+      --qc-accent-ink: #8edcc1;
+      --qc-focus: #a9ecd5;
+      --qc-amber: #f3c673;
+      --qc-control-off: #89938e;
+    }
+  }
+}
+
+/* Orbit, studio and status tokens live on #root in some files and body in
+   others. Both get the bridge, so portals beside #root match what is inside.
+   The composer uses the same surfaces as menus and cards. */
+:root:root:root body,
+:root:root:root body #root {
+  --orbit-page: var(--qc-canvas);
+  --orbit-surface: var(--qc-card);
+  --orbit-ink: var(--qc-ink);
+  --orbit-secondary: var(--qc-secondary);
+  --orbit-line: var(--qc-line);
+  --orbit-input: var(--qc-strong);
+  --orbit-soft: var(--qc-chip);
+  --orbit-accent: var(--qc-accent-ink);
+  --orbit-tint: var(--qc-tint-solid);
+  --orbit-lift: var(--qc-shadow);
+  --qc-sidebar: var(--qc-rail);
+
+  --composer-sheet: var(--qc-card);
+  --composer-ink: var(--qc-ink);
+  --composer-muted: var(--qc-caption);
+  --composer-line: var(--qc-control-line);
+  --composer-soft: var(--qc-chip);
+  --composer-focus: var(--qc-focus);
+  --composer-stop: var(--qc-stop);
+  --composer-on-stop: var(--qc-on-stop);
+  --composer-stop-hover: var(--qc-stop-hover);
+  --composer-lift: var(--qc-composer-lift);
+
+  --studio-paper: var(--qc-canvas);
+  --studio-sheet: var(--qc-card);
+  --studio-text: var(--qc-ink);
+  --studio-dim: var(--qc-caption);
+  --studio-line: var(--qc-line);
+  --studio-dot: var(--qc-studio-dot);
+  --studio-hot: var(--qc-hot);
+  --studio-soft: var(--qc-tint-solid);
+  --studio-glow: color-mix(in srgb, var(--qc-card) 55%, transparent);
+  --studio-field: var(--qc-chip);
+  --studio-accent: var(--qc-accent-ink);
+  --studio-switch: var(--qc-accent);
+  --studio-font: var(--qc-font);
+
+  --oc-good: var(--qc-accent-ink);
+  --oc-warn: var(--qc-amber-ink);
+  --oc-bad: var(--qc-danger);
+}
+
+/* Older rules declare these on #root. Hand them back to the palette; the stop
+   button still swaps them on itself. The icon token is left alone. */
+:root:root:root body #root {
+  --qc-action: inherit;
+  --qc-on-action: inherit;
+  --qc-action-hover: inherit;
+}
+
+:root:root:root body #root :is(.qc-studio, .ConversationRoot__root) {
+  --orbit-page: var(--qc-canvas);
+  --orbit-ink: var(--qc-ink);
+  --orbit-line: var(--qc-line);
+  --orbit-secondary: var(--qc-secondary);
+  --orbit-tint: var(--qc-tint-solid);
+}
+
+:root:root:root body #root .qc-studio {
+  --surface: var(--qc-card);
+  --amber: var(--qc-amber-ink);
+  --warm: var(--qc-amber-tint);
+  --good: var(--qc-accent-ink);
+}
+
+:root body #root :is(.qc-studio .qc-primary, .qc-modal > .qc-add) {
+  background: var(--qc-action);
+  color: var(--qc-on-action);
+}
+:root body #root :is(.qc-studio .qc-primary, .qc-modal > .qc-add):enabled:hover {
+  background: var(--qc-action-hover);
+}
+
+/* The host's own design tokens. They sit on body, where portals inherit them
+   and where a theme plugin's inline values still win. */
+:root:root:root body {
+  --dsw-font-family: var(--qc-font);
+  --dsw-font-family-brand: var(--qc-font);
+  --dsw-focus-ring-color: var(--qc-focus);
+  --dsw-mask-blur: blur(3px);
+  --dsw-radius-sm: 7px;
+  --dsw-radius-md: 9px;
+  --dsw-radius-lg: 12px;
+  --dsw-radius-xl: 14px;
+  --dsw-radius-panel: 16px;
+
+  --dsw-alias-bg-base: var(--qc-canvas);
+  --dsw-alias-bg-layer-1: var(--qc-card);
+  --dsw-alias-bg-layer-2: var(--qc-card);
+  --dsw-alias-bg-layer-3: var(--qc-card);
+  --dsw-alias-bg-layer-4: var(--qc-hover-solid);
+  --dsw-alias-bg-module-platform: var(--qc-chip);
+  --dsw-alias-bg-multi-select: var(--qc-chip);
+  --dsw-alias-bg-overlay: var(--qc-chip);
+  --dsw-alias-bg-skeleton: var(--qc-hover);
+  --dsw-alias-bg-document-preview: var(--qc-rail);
+  --dsw-alias-bg-mask-1: var(--qc-mask);
+
+  --dsw-alias-border-l1: var(--qc-line);
+  --dsw-alias-border-l2: var(--qc-line);
+  --dsw-alias-border-l2-darkmode-thin: var(--qc-line);
+  --dsw-alias-border-l3: var(--qc-strong);
+  --dsw-alias-border-l4: var(--qc-strong);
+  --dsw-alias-border-selected: var(--qc-accent);
+  --dsw-alias-appearance-selected-fill: var(--qc-tint-solid);
+  --dsw-alias-appearance-selected-border: var(--qc-accent);
+
+  --dsw-alias-label-primary: var(--qc-ink);
+  --dsw-alias-label-primary-bluish: var(--qc-ink);
+  --dsw-alias-label-primary-dimmed: var(--qc-ink);
+  --dsw-alias-label-secondary: var(--qc-secondary);
+  --dsw-alias-label-tertiary: var(--qc-caption);
+  --dsw-alias-label-caption: var(--qc-caption);
+  --dsw-alias-label-dimmed: color-mix(in srgb, var(--qc-muted) 62%, var(--qc-canvas));
+  --dsw-alias-label-document-preview: var(--qc-secondary);
+  --dsw-alias-label-primary-foreground: var(--qc-on-action);
+  --dsw-alias-label-primary-inverted: var(--qc-on-action);
+  --dsw-alias-label-on-color: var(--qc-on-color);
+  --dsw-alias-label-error: var(--qc-danger);
+  --dsw-alias-label-deep-diving: var(--qc-accent-ink);
+  --dsw-alias-label-deep-diving-shimmer: color-mix(in srgb, var(--qc-accent-ink) 46%, var(--qc-canvas));
+  --dsw-alias-label-shimmer: color-mix(in srgb, var(--qc-ink) 34%, transparent);
+
+  --dsw-alias-brand-primary: var(--qc-action);
+  --dsw-alias-brand-text: var(--qc-action);
+  --dsw-alias-brand-primary-new-colorprimary-new-color: var(--qc-accent);
+  --dsw-alias-button-primary-fill: var(--qc-action);
+  --dsw-alias-button-primary-hover: var(--qc-action-hover);
+  --dsw-alias-button-primary-dimmed: var(--qc-chip);
+  --dsw-alias-button-contrast-fill: var(--qc-secondary);
+  --dsw-alias-button-info-fill: var(--qc-accent-ink);
+  --dsw-alias-button-info-hover: var(--qc-accent);
+  --dsw-alias-button-elevated-fill: var(--qc-card);
+  --dsw-alias-button-floating-fill: var(--qc-card);
+  --dsw-alias-button-floating-hover: var(--qc-hover-solid);
+  --dsw-alias-button-ghost-active-fill: var(--qc-tint-solid);
+  --dsw-alias-button-ghost-active-hover: color-mix(in srgb, var(--qc-accent) 20%, var(--qc-card));
+  --dsw-alias-button-ghost-active-border: var(--qc-accent);
+  --dsw-alias-switch-thumb: var(--qc-thumb);
+
+  --dsw-alias-card-fill: var(--qc-card);
+  --dsw-alias-card-fill-hover: var(--qc-hover-solid);
+  --dsw-alias-card-tile-fill: var(--qc-chip);
+  --dsw-alias-settings-card-fill: var(--qc-card);
+  --dsw-alias-settings-card-stroke: var(--qc-line);
+
+  --dsw-alias-interactive-bg-hover: var(--qc-hover);
+  --dsw-alias-interactive-bg-active: var(--qc-pressed);
+  --dsw-alias-interactive-bg-hover-accent: color-mix(in srgb, var(--qc-accent) 20%, transparent);
+  --dsw-alias-interactive-bg-hover-solid: var(--qc-hover-solid);
+  --dsw-alias-interactive-bg-hover-danger: color-mix(in srgb, var(--qc-danger) 11%, transparent);
+
+  --dsw-alias-link: var(--qc-accent-ink);
+  --dsw-alias-state-business-primary: var(--qc-accent-ink);
+  --dsw-alias-state-business-tertiary: var(--qc-tint-solid);
+  --dsw-alias-state-success-primary: var(--qc-accent-ink);
+  --dsw-alias-state-success-secondary: var(--qc-accent);
+  --dsw-alias-state-success-tertiary: var(--qc-tint-solid);
+  --dsw-alias-state-done-primary: var(--qc-accent-ink);
+  --dsw-alias-state-idle-primary: var(--qc-muted);
+  --dsw-alias-state-warn-primary: var(--qc-amber-ink);
+  --dsw-alias-state-warn-label: var(--qc-amber-ink);
+  --dsw-alias-state-warn-secondary: var(--qc-amber);
+  --dsw-alias-state-warn-tertiary: var(--qc-amber-tint);
+  --dsw-alias-state-error-primary: var(--qc-danger);
+  --dsw-alias-state-error-secondary: var(--qc-danger);
+  --dsw-alias-trajectory-accent: var(--qc-accent);
+
+  --dsw-menu-surface-fill: var(--qc-card);
+  --dsw-menu-backdrop-filter: none;
+  --dsw-specific-menu: var(--qc-card);
+  --dsw-alias-menu-group-header-fill: var(--qc-card);
+  --dsw-alias-menu-icon: var(--qc-secondary);
+
+  --dsw-specific-sidebar-fill: var(--qc-rail);
+  --dsw-specific-sidebar-nav-item-active: var(--qc-card);
+  --dsw-specific-sidebar-nav-item-active-accent: var(--qc-tint-solid);
+  --dsw-specific-input-major: var(--qc-card);
+  --dsw-specific-login-input: var(--qc-canvas);
+  --dsw-specific-selector: var(--qc-chip);
+  --dsw-specific-tip: var(--qc-chip);
+  --dsw-specific-bubble: var(--qc-user);
+  --dsw-specific-file-upload-track: var(--qc-line);
+
+  --dsw-alias-scrollbar-bg-l1: color-mix(in srgb, var(--qc-ink) 20%, transparent);
+  --dsw-alias-scrollbar-bg-l2: color-mix(in srgb, var(--qc-ink) 20%, transparent);
+  --dsw-alias-scrollbar-hover-l1: color-mix(in srgb, var(--qc-ink) 36%, transparent);
+  --dsw-alias-scrollbar-hover-l2: color-mix(in srgb, var(--qc-ink) 36%, transparent);
+
+  --dsw-alias-tooltip-bg: var(--qc-inverse);
+  --dsw-alias-tooltip-label: var(--qc-on-inverse);
+  --dsw-alias-toast-bg: var(--qc-inverse);
+  --dsw-alias-toast-label: var(--qc-on-inverse);
+  --dsw-alias-toast-action: var(--qc-on-inverse-accent);
+  --dsw-alias-hovercard-bg: var(--qc-inverse);
+  --dsw-alias-hovercard-label-primary: var(--qc-on-inverse);
+  --dsw-alias-hovercard-label-secondary: color-mix(in srgb, var(--qc-on-inverse) 82%, var(--qc-inverse));
+  --dsw-alias-hovercard-label-tertiary: color-mix(in srgb, var(--qc-on-inverse) 70%, var(--qc-inverse));
+  --dsw-alias-hovercard-state-done: var(--qc-on-inverse-accent);
+  --dsw-alias-hovercard-state-error: #f6a592;
+
+  --dsw-alias-illustration-background: var(--qc-chip);
+  --dsw-alias-illustration-surface: var(--qc-art);
+  --dsw-alias-illustration-backing: var(--qc-art-detail);
+  --dsw-alias-illustration-detail: var(--qc-art-detail);
+
+  --dsw-alias-markdown-inline-code: var(--qc-chip);
+  --dsw-alias-markdown-citation: var(--qc-chip);
+  --dsw-alias-markdown-tag: var(--qc-chip);
+  --dsw-alias-markdown-placeholder: var(--qc-chip);
+  --dsw-alias-markdown-code-block: var(--qc-code);
+  --dsw-alias-markdown-code-block-banner: var(--qc-chip);
+  --dsw-alias-markdown-code-segment-selected: var(--qc-card);
+  --dsw-alias-markdown-code-segment-unselected: var(--qc-chip);
+}
+
+/* chat.css gives the three native surfaces private copies of the host tokens.
+   Return them to the values above, so a card is one color everywhere. */
+:root:root:root body :is([data-shortcut-modal="settings"], .CustomServers__addDialog),
+:root:root:root body #root :is([data-plugin-panel], [data-testid="task-manager-page"]) {
+  --dsw-font-family: inherit;
+  --dsw-alias-bg-base: inherit;
+  --dsw-alias-bg-layer-1: inherit;
+  --dsw-alias-bg-layer-2: inherit;
+  --dsw-alias-bg-layer-3: inherit;
+  --dsw-alias-bg-module-platform: inherit;
+  --dsw-alias-label-primary: inherit;
+  --dsw-alias-label-secondary: inherit;
+  --dsw-alias-label-tertiary: inherit;
+  --dsw-alias-label-primary-foreground: inherit;
+  --dsw-alias-interactive-bg-hover: inherit;
+  --dsw-alias-interactive-bg-active: inherit;
+  --dsw-alias-border-l1: inherit;
+  --dsw-alias-border-l2: inherit;
+  --dsw-alias-border-l3: inherit;
+  --dsw-alias-card-fill: inherit;
+  --dsw-alias-card-fill-hover: inherit;
+  --dsw-alias-card-tile-fill: inherit;
+  --dsw-alias-settings-card-fill: inherit;
+  --dsw-alias-settings-card-stroke: inherit;
+  --dsw-alias-brand-primary: inherit;
+  --dsw-alias-button-primary-fill: inherit;
+  --dsw-alias-button-primary-hover: inherit;
+  color: var(--qc-ink);
+  background: var(--qc-canvas);
+  accent-color: var(--qc-accent);
+}
+
+/* The editor and terminal read these tokens for their own content, and the
+   terminal measures the computed result. Both keep the host's values. */
+:root:root:root body :is([data-sidebar-terminal], [data-code-viewer]) {
+  --dsw-radius-sm: 8px;
+  --dsw-radius-md: 12px;
+  --dsw-radius-lg: 16px;
+  --dsw-radius-xl: 20px;
+  --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-00);
+  --dsw-alias-bg-layer-1: var(--dsw-static-neutral-bluish-00);
+  --dsw-alias-button-floating-fill: var(--dsw-static-neutral-bluish-00);
+  --dsw-alias-label-primary: var(--dsw-static-neutral-bluish-1000);
+  --dsw-alias-label-secondary: var(--dsw-static-neutral-bluish-700);
+  --dsw-alias-label-tertiary: var(--dsw-static-neutral-bluish-600);
+  --dsw-alias-border-l2: rgba(0, 0, 0, .1);
+  --dsw-alias-border-l3: rgba(0, 0, 0, .12);
+  --dsw-alias-interactive-bg-hover: rgba(38, 49, 72, .06);
+  --dsw-alias-interactive-bg-hover-accent: rgba(38, 49, 72, .14);
+  --dsw-alias-state-business-primary: var(--dsw-static-deepseek-500);
+}
+:root:root:root body[data-ds-dark-theme] :is([data-sidebar-terminal], [data-code-viewer]) {
+  --dsw-alias-bg-base: var(--dsw-static-neutral-bluish-950);
+  --dsw-alias-bg-layer-1: var(--dsw-static-neutral-bluish-875);
+  --dsw-alias-button-floating-fill: var(--dsw-static-neutral-bluish-850);
+  --dsw-alias-label-primary: var(--dsw-static-neutral-bluish-50);
+  --dsw-alias-label-secondary: var(--dsw-static-neutral-bluish-300);
+  --dsw-alias-label-tertiary: var(--dsw-static-neutral-bluish-400);
+  --dsw-alias-border-l2: rgba(255, 255, 255, .12);
+  --dsw-alias-border-l3: rgba(255, 255, 255, .16);
+  --dsw-alias-interactive-bg-hover: rgba(255, 255, 255, .08);
+  --dsw-alias-interactive-bg-hover-accent: rgba(255, 255, 255, .24);
+  --dsw-alias-state-business-primary: var(--dsw-static-deepseek-400);
+}
+
+/* Collapsed rail. Older rules fixed it to a dark strip with literal colors;
+   fill, text and controls move together so no pairing is left behind. */
+#root .SidebarRoot__root.SidebarRoot__collapsed {
+  --dsw-alias-label-primary: var(--qc-ink);
+  --dsw-alias-label-secondary: var(--qc-secondary);
+  --dsw-alias-label-caption: var(--qc-caption);
+  --dsw-alias-interactive-bg-hover: var(--qc-hover);
+  --dsw-alias-interactive-bg-hover-solid: var(--qc-hover-solid);
+  --dsw-specific-sidebar-fill: var(--qc-rail);
+  color: var(--qc-ink);
+  background: var(--qc-rail);
+  box-shadow: inset -1px 0 0 var(--qc-line);
+}
+#root .SidebarRoot__collapsed .SidebarRoot__newSession {
+  background: var(--qc-action);
+  color: var(--qc-on-action);
+}
+#root .SidebarRoot__collapsed .SidebarRoot__panelList { border-block-start-color: var(--qc-strong); }
+#root .SidebarRoot__collapsed .SidebarRoot__panelEntryActive {
+  background: var(--qc-card);
+  color: var(--qc-accent-ink);
+  box-shadow: inset 0 0 0 1px var(--qc-line), var(--qc-shadow-sm);
+}
+#root .SidebarRoot__collapsed .SidebarRoot__regionArea button { color: var(--qc-secondary); }
+#root .SidebarRoot__collapsed button:focus-visible { outline-color: var(--dsw-focus-ring-color); }
+
+/* ---------- Controls shared by the native surfaces ---------- */
+
+body .Switch__switch[aria-checked="false"] { background: var(--qc-control-off); }
+body .Switch__switch[aria-checked="true"] { background: var(--qc-accent); }
+
+body .Checkbox__checkbox input:not(:checked, :indeterminate) {
+  border: 1px solid var(--qc-muted);
+  background: var(--qc-card);
+}
+body .Checkbox__checkbox input:is(:checked, :indeterminate) {
+  border-color: var(--qc-accent);
+  background: var(--qc-accent);
+}
+
+body :is([data-shortcut-modal="settings"], .Modal__dialog, [data-plugin-panel], [data-testid="task-manager-page"],
+  [data-approval-key], [data-question-key], [data-plan-review-key]) .Button__button {
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+body :is([data-shortcut-modal="settings"], .Modal__dialog, [data-plugin-panel], [data-testid="task-manager-page"],
+  [data-approval-key], [data-question-key], [data-plan-review-key]) .Button__outline {
+  background-color: var(--qc-card);
+  box-shadow: inset 0 0 0 1px var(--dsh-button-outline-color, var(--qc-strong)), var(--qc-shadow-sm);
+}
+
+/* Fields sit a step below the card they are on. Search keeps its own frame. */
+body :is([data-shortcut-modal="settings"], .Modal__dialog, [data-plugin-panel], [data-testid="task-manager-page"])
+  :is(.Input__wrap:not(.TaskManagerPage__searchField > *), .fields__input, .ModelsSection__input,
+    .PluginManagerPage__registryCustomField, .PluginManagerPage__installField input[type="text"]) {
+  border: 1px solid var(--qc-strong);
+  border-radius: 8px;
+  background-color: var(--qc-canvas);
+}
+body :is([data-shortcut-modal="settings"], .Modal__dialog, [data-plugin-panel], [data-testid="task-manager-page"])
+  :is(.Input__wrap:not(.TaskManagerPage__searchField > *):focus-within, .fields__input:focus, .ModelsSection__input:focus,
+    .PluginManagerPage__registryCustomField:focus, .PluginManagerPage__installField input[type="text"]:focus) {
+  border-color: var(--qc-focus);
+  box-shadow: 0 0 0 3px var(--qc-tint);
+}
+body :is([data-shortcut-modal="settings"], .Modal__dialog, [data-plugin-panel], [data-testid="task-manager-page"])
+  :is(.fields__input, .ModelsSection__input, .PluginManagerPage__registryCustomField,
+    .PluginManagerPage__installField input[type="text"])[aria-invalid="true"] {
+  border-color: var(--qc-danger);
+}
+body :is([data-shortcut-modal="settings"], .Modal__dialog, [data-plugin-panel]) .SettingsForm__save {
+  border-radius: 8px;
+  background: var(--qc-action);
+  color: var(--qc-on-action);
+  font-weight: 620;
+}
+
+body :is([data-shortcut-modal="settings"], .Modal__dialog, [data-plugin-panel], [data-testid="task-manager-page"]) .SegmentedControl__control,
+body :is([data-shortcut-modal="settings"], .Modal__dialog, [data-plugin-panel], [data-testid="task-manager-page"])
+  .SegmentedTabs__tabs:where(:not(.UnifiedPluginDetail__tabs, .PluginManagerPage__pageTabList)) {
+  background: var(--qc-chip);
+  box-shadow: inset 0 0 0 1px var(--qc-line);
+}
+body :is(.SegmentedControl__indicator, .SegmentedTabs__indicator) {
+  border-color: transparent;
+  background: var(--qc-card);
+  box-shadow: 0 0 0 1px var(--qc-line), var(--qc-shadow-sm);
+}
+
+body :is([data-shortcut-modal="settings"], [data-plugin-panel], [data-testid="task-manager-page"]) button:focus-visible {
+  outline: 2px solid var(--dsw-focus-ring-color);
+  outline-offset: 1px;
+}
+
+/* ---------- Dialogs, menus, popovers ---------- */
+
+body .Modal__dialog {
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--qc-line), var(--qc-shadow-lg);
+}
+body .Modal__title {
+  font-size: 17px;
+  font-weight: 720;
+  letter-spacing: -.025em;
+}
+body .Modal__description { color: var(--qc-secondary); }
+body :is(.Modal__close, .SettingsRoot__close) {
+  border-radius: 8px;
+  color: var(--qc-secondary);
+}
+
+body .MenuSurface__surface,
+body :is(.TaskMenu__list, .PickerPopover__panel, .PluginManagerPage__registry) {
+  box-shadow: 0 0 0 1px var(--qc-line), var(--qc-shadow);
+}
+body :is(.Menu__item, .TaskMenu__item) {
+  border-radius: 7px;
+  letter-spacing: -.008em;
+}
+/* The host clears this outline; a tint alone is too faint to follow by key. */
+body :is(.Menu__item, .TaskMenu__item):focus-visible:not(:disabled) {
+  outline: 2px solid var(--dsw-focus-ring-color);
+  outline-offset: -2px;
+}
+body .Menu__item.Menu__selectedFill { background: var(--qc-tint-solid); }
+body :is(.Menu__check, .TaskMenu__check) { color: var(--qc-accent-ink); }
+body :is(.Menu__label, .TaskMenu__label, .MenuGroup__heading) {
+  font-size: 10.5px;
+  font-weight: 720;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+body :is(.HoverCard__surfaceTheme, .HoverCard__preview, .HoverCard__media) {
+  box-shadow: 0 0 0 1px var(--qc-line), var(--qc-shadow);
+}
+body .Tooltip__bubble { font-weight: 540; }
+body .Toast__toast {
+  --dsw-alias-state-warn-label: #f0bf67;
+  --dsw-alias-state-success-primary: var(--qc-on-inverse-accent);
+  box-shadow: var(--qc-shadow-lg);
+}
+
+/* Native utility views use the same inset and row rhythm as the rail. */
+body [data-shortcut-modal="settings"] :is(.GeneralSection__section,.ModelsSection__section){gap:14px;padding-block:4px}
+body [data-shortcut-modal="settings"] .SettingsRoot__header{padding:8px 10px 4px;gap:4px}
+body [data-shortcut-modal="settings"] .SettingsRoot__options{padding:0 14px 12px}
+body [data-shortcut-modal="settings"] .SettingsRoot__navTitle{padding:12px 10px 4px 14px}
+body [data-shortcut-modal="settings"] .GeneralSection__group{gap:5px}
+body [data-shortcut-modal="settings"] .GeneralSection__card{padding-inline:10px}
+body [data-shortcut-modal="settings"] .SettingsRow__row{padding-block:8px;gap:12px}
+body [data-shortcut-modal="settings"] .SettingsRow__description{margin-top:2px}
+body [data-shortcut-modal="settings"] .ModelsSection__rows{gap:6px}
+body [data-shortcut-modal="settings"] .ModelsSection__rowCard{padding:8px 10px;gap:8px}
+@media (min-width:768px){
+ body [data-shortcut-modal="settings"] .SettingsRoot__nav{padding:4px 6px 0}
+}
+@media (max-width:767px){
+ body [data-shortcut-modal="settings"] .SettingsRoot__options{padding-inline:10px}
+}
+#root [data-plugin-panel] .PluginManagerPage__row{padding-block:6px}
+#root [data-plugin-panel] .PluginManagerPage__rowLine{gap:8px}
+#root [data-plugin-panel] .PluginManagerPage__detailSections{margin-block-start:12px;gap:12px}
+#root [data-testid="task-manager-page"] .TaskManagerPage__pageContent{padding:0 var(--qc-edge) 12px;width:min(100%,var(--qc-lane))}
+#root [data-testid="task-manager-page"] .TaskManagerPage__pageHeading{padding-block-start:8px;margin-block-end:8px;gap:6px}
+#root [data-testid="task-manager-page"] .TaskManagerPage__searchTools{margin-block-end:6px;gap:5px}
+#root [data-testid="task-manager-page"] .TaskManagerPage__empty{padding:12px var(--qc-edge)}
+#root [data-testid="task-manager-page"] .TaskManagerPage__emptyIllustration{max-height:64px;margin-block-end:5px}
+#root [data-testid="task-manager-page"] .TaskManagerPage__emptyAction{margin-block-start:8px}
+#root [data-testid="task-manager-page"] .TaskManagerPage__recommendation{padding:8px;gap:8px}
+#root [data-testid="task-manager-page"] .TaskManagerPage__recommendationWhen{margin-block-start:3px}
+#root [data-testid="task-manager-page"] .TaskManagerPage__detailScroll{padding-block:10px}
+/* Keep all three theme choices on one row when each can still fit.
+   Leave the setting's own selected state and focus treatment in charge. */
+body [data-shortcut-modal="settings"] .AppearanceRow__group{padding:8px 0;gap:5px}
+body [data-shortcut-modal="settings"] .AppearanceRow__cubeRow{
+  gap:5px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,84px),1fr));
+}
+body [data-shortcut-modal="settings"] .AppearanceRow__themeCube{
+  flex-direction:row;flex-wrap:wrap;gap:4px;min-height:var(--qc-tools);padding:5px;
+  font-size:13px;line-height:1.25;border-radius:8px;overflow-wrap:anywhere
+}
+body [data-shortcut-modal="settings"] .AppearanceRow__themeCube svg{width:16px;height:16px}
+/* Settings */
+
+body [data-shortcut-modal="settings"] {
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px var(--qc-line), var(--qc-shadow-lg);
+}
+body [data-shortcut-modal="settings"] .SettingsRoot__options { background: var(--qc-canvas); }
+body [data-shortcut-modal="settings"] .SettingsRoot__navTitle {
+  font-size: 18px;
+  font-weight: 740;
+  letter-spacing: -.035em;
+}
+body [data-shortcut-modal="settings"] .SettingsRoot__navList { gap: 1px; }
+body [data-shortcut-modal="settings"] .SettingsRoot__navCell {
+  height: var(--qc-tools);
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--qc-secondary);
+  font-size: 13.5px;
+  font-weight: 560;
+  letter-spacing: -.012em;
+}
+body [data-shortcut-modal="settings"] .SettingsRoot__navCell.SettingsRoot__active {
+  background: var(--qc-card);
+  color: var(--qc-ink);
+  font-weight: 660;
+  box-shadow: inset 0 0 0 1px var(--qc-line), var(--qc-shadow-sm);
+}
+body [data-shortcut-modal="settings"] .SettingsRoot__active .SettingsRoot__navIcon { color: var(--qc-accent-ink); }
+@media (min-width: 768px) {
+  body [data-shortcut-modal="settings"] :is(.SettingsRoot__navTitle, .SettingsRoot__nav) {
+    background: var(--qc-rail);
+    border-inline-end: 1px solid var(--qc-line);
+  }
+}
+
+body [data-shortcut-modal="settings"] :is(.GeneralSection__title, .ModelsSection__title,
+  .AgentPresetSection__title, .RemoteConnectionSection__title) {
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 740;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+body [data-shortcut-modal="settings"] :is(.ModelsSection__intro, .AgentPresetSection__intro, .RemoteConnectionSection__intro) {
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+body [data-shortcut-modal="settings"] :is(.GeneralSection__groupTitle, .AgentPresetSection__groupHead) {
+  color: var(--qc-caption);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 730;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+body [data-shortcut-modal="settings"] .CurrentVersionRow__row {
+  text-wrap: balance;
+  font-variant-numeric: tabular-nums;
+}
+body [data-shortcut-modal="settings"] :is(.GeneralSection__card, .AccountSection__card, .AccountSection__balanceCard,
+  .AgentPresetSection__card, .RemoteConnectionSection__card, .RemoteConnectionSection__cardSurface,
+  .ModelsSection__rowCard:not(.ModelsSection__rowCardOpen)) {
+  border: 1px solid var(--qc-line);
+  border-radius: 14px;
+  box-shadow: var(--qc-shadow-sm);
+}
+body [data-shortcut-modal="settings"] :is(.ModelsSection__rowCardOpen, .ModelsSection__addCard, .ModelsSection__setupCard) {
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--qc-strong);
+}
+body [data-shortcut-modal="settings"] :is(.SettingsRow__title, .ModelsSection__rowName, .AccountSection__name,
+  .RemoteConnectionSection__methodTitle) {
+  font-weight: 620;
+  letter-spacing: -.012em;
+}
+body [data-shortcut-modal="settings"] .AccountSection__amount {
+  font-weight: 720;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+}
+body [data-shortcut-modal="settings"] .AgentPresetSection__card.AgentPresetSection__cardActive {
+  border-color: var(--qc-accent);
+  background: var(--qc-tint-solid);
+}
+body [data-shortcut-modal="settings"] .AgentPresetSection__card.AgentPresetSection__cardBroken { border-color: var(--qc-danger); }
+body [data-shortcut-modal="settings"] :is(.ModelsSection__primaryButton, .ModelsSection__secondaryButton,
+  .ModelsSection__addButton, .ModelsSection__dangerButton, .AccountSection__linkButton, .AgentPresetSection__creatorButton) {
+  font-weight: 600;
+}
+body [data-shortcut-modal="settings"] :is(.ModelsSection__addButton, .AgentPresetSection__creatorButton) {
+  border: 1px dashed var(--qc-muted);
+  color: var(--qc-accent-ink);
+}
+
+/* ---------- Plugins and MCP servers ---------- */
+
+#root [data-plugin-panel] :is(.PluginManagerPage__pageTitle, .PluginManagerPage__detailTitle, .DiscoverSection__detailTitle) {
+  font-weight: 740;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+#root [data-plugin-panel] :is(.PluginManagerPage__detailTitle, .DiscoverSection__detailTitle) {
+  font-size: 24px;
+  line-height: 31px;
+}
+#root [data-plugin-panel] .PluginManagerPage__pageBarWorkspace {
+  background: var(--qc-canvas);
+  border-bottom: 1px solid var(--qc-line);
+}
+/* Plugin lists and details use the segmented keyboard control, but draw a
+   single underline. Keep identical geometry across selection and focus. */
+#root [data-plugin-panel] .UnifiedPluginDetail__sectionNavigation[data-tabs="visible"] {
+  margin-block-start: 24px;
+  border-block-end: 1px solid var(--qc-line);
+}
+#root [data-plugin-panel] :is(.UnifiedPluginDetail__tabs, .PluginManagerPage__pageTabList) {
+  display: flex;
+  gap: 4px;
+  max-inline-size: 100%;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  background: transparent;
+  box-shadow: none;
+}
+#root [data-plugin-panel] :is(.UnifiedPluginDetail__tabs, .PluginManagerPage__pageTabList) button[role="tab"] {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  min-height: max(34px, var(--qc-tools));
+  padding: 6px 11px 7px;
+  border: 0;
+  border-radius: 6px 6px 0 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--qc-secondary);
+  font: 630 14px/20px var(--qc-font);
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  #root [data-plugin-panel] :is(.UnifiedPluginDetail__tabs, .PluginManagerPage__pageTabList) button[role="tab"]:hover {
+    background: var(--qc-chip);
+    color: var(--qc-ink);
+  }
+}
+#root [data-plugin-panel] :is(.UnifiedPluginDetail__tabs, .PluginManagerPage__pageTabList) button[role="tab"]:focus-visible {
+  outline: 2px solid var(--qc-focus);
+  outline-offset: -2px;
+}
+#root [data-plugin-panel] :is(.UnifiedPluginDetail__tabs, .PluginManagerPage__pageTabList) button[aria-selected="true"] {
+  color: var(--qc-ink);
+}
+#root [data-plugin-panel] :is(.UnifiedPluginDetail__tabs, .PluginManagerPage__pageTabList) button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 6px 0;
+  height: 0;
+  border-block-end: 2px solid var(--qc-accent);
+  background: none;
+}
+#root [data-plugin-panel] :is(.PluginManagerPage__groupTitle, .PluginManagerPage__sectionTitle,
+  .DiscoverSection__sectionTitle, .UnifiedPluginDetail__rail h3) {
+  color: var(--qc-ink);
+  font-weight: 680;
+  letter-spacing: -.018em;
+}
+
+#root [data-plugin-panel] :is(.PluginManagerPage__cards, .DiscoverSection__cards, .CustomServers__list) { gap: 5px; }
+#root [data-plugin-panel] :is(.PluginManagerPage__card, .DiscoverSection__card, .CustomServers__server) {
+  margin-inline: 0;
+  border-radius: 12px;
+  background: var(--qc-card);
+  box-shadow: inset 0 0 0 1px var(--qc-line), var(--qc-shadow-sm);
+}
+#root [data-plugin-panel] .DiscoverSection__card { padding: 7px 9px; }
+#root [data-plugin-panel] .CustomServers__server { padding: 7px 9px; }
+#root [data-plugin-panel] :is(.PluginManagerPage__cardOpen, .DiscoverSection__cardOpen)::after { border-radius: 12px; }
+#root [data-plugin-panel] :is(.PluginManagerPage__cardTitle, .PluginManagerPage__cardOpen, .PluginManagerPage__rowId,
+  .DiscoverSection__cardOpen, .CustomServers__name) {
+  font-weight: 640;
+  letter-spacing: -.015em;
+}
+#root [data-plugin-panel] :is(.PluginManagerPage__cardIcon, .PluginManagerPage__rowIcon, .DiscoverSection__icon,
+  .CustomServers__icon):not(.PluginManagerPage__skeletonIcon, .DiscoverSection__skeletonFill) {
+  border: 1px solid var(--qc-line);
+  border-radius: 10px;
+  background: var(--qc-chip);
+}
+#root [data-plugin-panel] .CustomServers__add {
+  border-color: var(--qc-muted);
+  color: var(--qc-accent-ink);
+}
+
+#root [data-plugin-panel] .MyPluginsWorkspace__workspace { --mine-divider: var(--qc-line); }
+#root [data-plugin-panel] .MyPluginsWorkspace__navigationShell { background: var(--qc-rail); }
+#root [data-plugin-panel] .MyPluginsWorkspace__heading {
+  color: var(--qc-caption);
+  font-size: 11px;
+  font-weight: 730;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+#root [data-plugin-panel] .MyPluginsWorkspace__entry {
+  border-radius: 8px;
+  font-weight: 560;
+  letter-spacing: -.01em;
+}
+#root [data-plugin-panel] .MyPluginsWorkspace__entry[aria-current="page"] {
+  background-color: var(--qc-card);
+  font-weight: 640;
+  box-shadow: inset 0 0 0 1px var(--qc-line), var(--qc-shadow-sm);
+}
+#root [data-plugin-panel] .MyPluginsWorkspace__searchField {
+  border: 1px solid var(--qc-strong);
+  border-radius: 8px;
+  background: var(--qc-card);
+}
+#root [data-plugin-panel] .MyPluginsWorkspace__searchField:focus-within {
+  border-color: var(--qc-focus);
+  box-shadow: 0 0 0 3px var(--qc-tint);
+}
+
+body :is(.PluginManagerPage__subject, .PluginManagerPage__guide) {
+  border: 1px solid var(--qc-line);
+  background: var(--qc-canvas);
+}
+body .PluginManagerPage__approval { border: 1px solid color-mix(in srgb, var(--qc-amber) 46%, transparent); }
+body :is(.PluginManagerPage__wizardTitle, .PluginManagerPage__subjectName, .PluginManagerPage__approvalTitle) {
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+/* ---------- Schedules ---------- */
+
+#root [data-testid="task-manager-page"] .TaskManagerPage__pageHeading h1 {
+  font-size: 26px;
+  line-height: 33px;
+  font-weight: 740;
+}
+#root [data-testid="task-manager-page"] .TaskManagerPage__filterTabs {
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--qc-chip);
+  box-shadow: inset 0 0 0 1px var(--qc-line);
+}
+#root [data-testid="task-manager-page"] .TaskManagerPage__filterTab {
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 580;
+}
+#root [data-testid="task-manager-page"] .TaskManagerPage__filterTabs .TaskManagerPage__filterTabActive {
+  background: var(--qc-card);
+  color: var(--qc-ink);
+  font-weight: 660;
+  box-shadow: 0 0 0 1px var(--qc-line), var(--qc-shadow-sm);
+}
+#root [data-testid="task-manager-page"] .TaskManagerPage__searchField {
+  border: 1px solid var(--qc-strong);
+  background: var(--qc-card);
+}
+#root [data-testid="task-manager-page"] .TaskManagerPage__searchField:focus-within {
+  border-color: var(--qc-focus);
+  box-shadow: 0 0 0 3px var(--qc-tint);
+}
+
+/* The sheet belongs to the rows, not to the full-height list around them. */
+#root [data-testid="task-manager-page"] .TaskManagerPage__list {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#root [data-testid="task-manager-page"] .TaskManagerPage__listRows:not(:empty) {
+  padding: 5px;
+  border-radius: 13px;
+  background: var(--qc-card);
+  box-shadow: inset 0 0 0 1px var(--qc-line), var(--qc-shadow-sm);
+}
+#root [data-testid="task-manager-page"] .TaskManagerPage__row {
+  padding-inline: 10px;
+  border-radius: 9px;
+  font-weight: 500;
+}
+#root [data-testid="task-manager-page"] .TaskManagerPage__row.TaskManagerPage__selectedRow {
+  background: var(--qc-tint-solid);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--qc-accent) 42%, transparent);
+}
+#root [data-testid="task-manager-page"] .TaskManagerPage__selectedRow .TaskManagerPage__rowGlyph { color: var(--qc-accent-ink); }
+#root [data-testid="task-manager-page"] :is(.TaskManagerPage__rowTitle, .TaskManagerPage__recommendationTitle,
+  .TaskManagerPage__deliveryTime) {
+  font-weight: 640;
+  letter-spacing: -.014em;
+}
+
+#root [data-testid="task-manager-page"] .TaskManagerPage__recommendationsHeading {
+  font-size: 11px;
+  font-weight: 730;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+#root [data-testid="task-manager-page"] .TaskManagerPage__recommendationGrid { gap: 5px; }
+#root [data-testid="task-manager-page"] .TaskManagerPage__recommendation {
+  height: 100%;
+  background: var(--qc-card);
+  box-shadow: inset 0 0 0 1px var(--qc-line), var(--qc-shadow-sm);
+}
+#root [data-testid="task-manager-page"] .TaskManagerPage__tile { background: var(--qc-tint-solid); }
+
+#root .TaskManagerPage__detail { border-inline-start-color: var(--qc-line); }
+#root .TaskManagerPage__readonlyName {
+  font-size: 22px;
+  line-height: 29px;
+  font-weight: 720;
+  letter-spacing: -.03em;
+}
+#root .TaskManagerPage__detailTab { font-weight: 640; }
+#root .TaskManagerPage__ruleRows {
+  border: 1px solid var(--qc-line);
+  background: var(--qc-card);
+}
+#root .TaskManagerPage__instruction {
+  border: 1px solid var(--qc-strong);
+  background: var(--qc-card);
+}
+#root .TaskManagerPage__instruction:focus {
+  border-color: var(--qc-focus);
+  box-shadow: 0 0 0 3px var(--qc-tint);
+}
+#root .TaskManagerPage__notice { box-shadow: inset 0 0 0 1px var(--qc-line); }
+#root .TaskManagerPage__saveFooter { border-top-color: var(--qc-line); }
+
+/* ---------- Approvals, questions, plans ---------- */
+
+/* editorial-chat.css owns the cards, their edges and the selected ring. This
+   adds the parts inside them. The approval module is not in the pinned class
+   map, so its key and first child (the strip) are the hooks. */
+#root [data-approval-key] > div > div:first-child,
+#root .PlanReviewPanel__strip {
+  border-block-end: 1px solid color-mix(in srgb, var(--qc-amber) 26%, transparent);
+  font-size: 13px;
+  font-weight: 620;
+}
+#root [data-approval-key] [data-approval-scroll]:focus-visible {
+  outline: 2px solid var(--dsw-focus-ring-color);
+  outline-offset: -3px;
+  border-radius: 10px;
+}
+
+#root .QuestionComposer__eyebrow {
+  color: var(--qc-accent-ink);
+  font-weight: 720;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+#root .QuestionComposer__title {
+  font-weight: 700;
+  letter-spacing: -.022em;
+}
+#root .QuestionComposer__optionLabel {
+  font-weight: 620;
+  letter-spacing: -.012em;
+}
+#root .QuestionComposer__optionRow.QuestionComposer__optionSelected,
+#root .QuestionComposer__customRow.QuestionComposer__customRowActive {
+  border-color: transparent;
+  background: var(--qc-tint-solid);
+}
+#root .QuestionComposer__number {
+  background: var(--qc-chip);
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+}
+#root .QuestionComposer__optionSelected .QuestionComposer__number {
+  background: var(--qc-accent);
+  color: var(--qc-on-action);
+}
+#root .QuestionComposer__checkbox:not(.QuestionComposer__checkboxChecked)::before { border: 1px solid var(--qc-muted); }
+#root .QuestionComposer__checkboxChecked { color: var(--qc-on-action); }
+#root .QuestionComposer__checkboxChecked::before {
+  border-color: var(--qc-accent);
+  background: var(--qc-accent);
+}
+#root .QuestionComposer__customBlock {
+  border: 1px solid var(--qc-strong);
+  background: var(--qc-canvas);
+}
+#root .QuestionComposer__customBlock:focus-within {
+  border-color: var(--qc-focus);
+  box-shadow: 0 0 0 3px var(--qc-tint);
+}
+
+/* ---------- Hover ---------- */
+
+@media (hover: hover) {
+  body [data-shortcut-modal="settings"] .SettingsRoot__navCell:not(.SettingsRoot__active):hover {
+    background: var(--qc-hover);
+    color: var(--qc-ink);
+  }
+  body :is([data-shortcut-modal="settings"], .Modal__dialog, [data-plugin-panel], [data-testid="task-manager-page"],
+    [data-approval-key], [data-question-key], [data-plan-review-key]) .Button__outline:hover:not(:disabled, .ModelsSection__deleteConfirm) {
+    background-image: linear-gradient(var(--dsw-alias-interactive-bg-hover) 0 0);
+  }
+  #root [data-approval-key] .Button__outline:hover:not(:disabled) {
+    background: var(--qc-danger-tint);
+    color: var(--qc-danger);
+  }
+  body :is([data-shortcut-modal="settings"], .Modal__dialog, [data-plugin-panel]) .SettingsForm__save:hover:not(:disabled) {
+    background: var(--qc-action-hover);
+  }
+  body [data-shortcut-modal="settings"] .AgentPresetSection__card:hover:not(.AgentPresetSection__cardActive, .AgentPresetSection__cardBroken) {
+    border-color: var(--qc-strong);
+    background: var(--qc-card);
+    box-shadow: var(--qc-shadow);
+  }
+  #root [data-plugin-panel] :is(.PluginManagerPage__cardLink, .DiscoverSection__card):hover {
+    background: var(--qc-card);
+    box-shadow: inset 0 0 0 1px var(--qc-strong), var(--qc-shadow);
+  }
+  #root [data-testid="task-manager-page"] .TaskManagerPage__filterTab:not(.TaskManagerPage__filterTabActive):hover { color: var(--qc-ink); }
+  #root [data-testid="task-manager-page"] .TaskManagerPage__row:not(.TaskManagerPage__selectedRow):hover { background: var(--qc-hover-solid); }
+  #root [data-testid="task-manager-page"] .TaskManagerPage__recommendation:hover {
+    background: var(--qc-card);
+    box-shadow: inset 0 0 0 1px var(--qc-strong), var(--qc-shadow);
+  }
+  #root .QuestionComposer__optionRowInteractive:not(.QuestionComposer__optionSelected):hover { background: var(--qc-hover-solid); }
+  #root .oc-quick[data-wide="false"] .oc-switch:hover { background: var(--qc-hover); }
+}
+
+/* ---------- Preferences ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  body [data-shortcut-modal="settings"] :is(.SettingsRoot__navCell, .AgentPresetSection__card),
+  #root [data-plugin-panel] :is(.PluginManagerPage__card, .DiscoverSection__card, .MyPluginsWorkspace__entry),
+  #root [data-testid="task-manager-page"] :is(.TaskManagerPage__filterTab, .TaskManagerPage__row, .TaskManagerPage__recommendation) {
+    transition: background-color .14s ease, border-color .14s ease, box-shadow .14s ease, color .14s ease;
+  }
+  body .Switch__switch { transition: background-color .14s ease; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* One millisecond rather than none, so transitionend still reaches the host. */
+  body :is([data-shortcut-modal="settings"], .Modal__dialog, [data-plugin-panel], [data-testid="task-manager-page"],
+    [data-approval-key], [data-question-key], [data-plan-review-key], .MenuSurface__surface) * {
+    transition-duration: 1ms;
+  }
+  #root [data-plugin-panel] .PluginManagerPage__card[data-plugin-highlight] {
+    box-shadow: inset 0 0 0 2px var(--qc-accent);
+  }
+}
+
+/* Shadows and fills disappear here. Redraw frames and selection as outlines. */
+@media (forced-colors: active) {
+  body :is([data-shortcut-modal="settings"], .Modal__dialog, .MenuSurface__surface, .TaskMenu__list, .PickerPopover__panel,
+    .PluginManagerPage__registry, .HoverCard__card, .Tooltip__bubble, .Toast__toast, .QuestionComposer__card) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+  #root [data-plugin-panel] :is(.PluginManagerPage__card, .DiscoverSection__card, .CustomServers__server),
+  #root [data-testid="task-manager-page"] :is(.TaskManagerPage__listRows:not(:empty), .TaskManagerPage__recommendation) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+  body :is(.SettingsRoot__navCell.SettingsRoot__active, .MyPluginsWorkspace__entry[aria-current="page"],
+    .TaskManagerPage__filterTabActive, .TaskManagerPage__selectedRow, .QuestionComposer__optionSelected,
+    .Menu__selectedFill, .SegmentedControl__indicator, .SegmentedTabs__indicator,
+    .AgentPresetSection__cardActive):not(:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  #root [data-plugin-panel] :is(.UnifiedPluginDetail__tabs, .PluginManagerPage__pageTabList) button[aria-selected="true"]::after {
+    border-color: Highlight;
+  }
+  body .Switch__switch[aria-checked] {
+    forced-color-adjust: none;
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    padding: 1px;
+  }
+  body .Switch__switch[aria-checked] .Switch__thumb { background: ButtonText; }
+  body .Switch__switch[aria-checked="true"] { background: Highlight; }
+  body .Switch__switch[aria-checked="true"] .Switch__thumb { background: HighlightText; }
+}

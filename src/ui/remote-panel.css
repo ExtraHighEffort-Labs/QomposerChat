@@ -1,0 +1,68 @@
+.oc-release {
+  display:grid;
+  gap:8px;
+  min-width:0;
+  padding-block:14px;
+  border-block-start:1px solid var(--orbit-line,GrayText);
+  color:var(--orbit-ink,inherit);
+  font:400 13px/1.5 var(--dsw-font-family,system-ui);
+  overflow-wrap:anywhere;
+}
+.oc-release :is(h3,h1,p) { margin:0; }
+.oc-release h3 { font-size:14px; font-weight:600; }
+.oc-release [role="status"] { color:var(--orbit-secondary,inherit); }
+.oc-release code { font:inherit; font-family:var(--ds-font-family-code,monospace); color:var(--orbit-ink,inherit); user-select:all; }
+.oc-release-row, .oc-release-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.oc-release button {
+  min-height:32px;
+  padding:5px 10px;
+  border:1px solid var(--orbit-input,GrayText);
+  border-radius:9px;
+  background:var(--orbit-surface,transparent);
+  color:inherit;
+  font:500 13px/1.4 var(--dsw-font-family,system-ui);
+  cursor:pointer;
+}
+.oc-release button:disabled { opacity:.6; cursor:default; }
+.oc-release button:enabled:hover { border-color:var(--orbit-accent,Highlight); }
+.oc-release button:focus-visible { outline:2px solid var(--orbit-accent,Highlight); outline-offset:2px; }
+.oc-release dialog {
+  box-sizing:border-box;
+  margin:auto;
+  width:min(390px,calc(100% - 28px));
+  max-height:85dvh;
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:20px;
+  border:1px solid var(--orbit-line,GrayText);
+  border-radius:16px;
+  background:var(--orbit-surface,Canvas);
+  color:var(--orbit-ink,CanvasText);
+  font:400 14px/1.55 var(--dsw-font-family,system-ui);
+  box-shadow:var(--orbit-lift);
+}
+.oc-release dialog::backdrop { background:#071c165c; overflow:hidden; overscroll-behavior:contain; }
+.oc-release dialog h1 { font-size:18px; font-weight:600; margin-block-end:8px; }
+.oc-release-switch {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  gap:5px 12px;
+  margin:12px 0;
+  padding:10px;
+  border-radius:9px;
+  background:var(--qc-chip);
+  font-size:12px;
+}
+.oc-release-switch dt { color:var(--qc-secondary); font-weight:600; }
+.oc-release-switch dd { margin:0; }
+.oc-release-actions { justify-content:flex-end; margin-block-start:18px; }
+.oc-release-actions button:last-child { background:var(--qc-action); color:var(--qc-on-action); border-color:transparent; }
+@media (pointer:coarse) {
+  .oc-release button { min-height:44px; }
+}

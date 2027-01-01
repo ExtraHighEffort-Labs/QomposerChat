@@ -1,0 +1,557 @@
+/* The Agents board, its developer dialogs and Quick switch. Load after the
+   panel styles and session-actions.css. Colors, type and shadow come from the
+   shared --qc-* tokens, so the panels need no light or dark rules here. */
+#root :is(.oc-agents,.oc-palette,dialog.oc-review,dialog.oc-checks) {
+  --orbit-page:var(--qc-canvas);
+  --orbit-surface:var(--qc-card);
+  --orbit-soft:var(--qc-chip);
+  --orbit-ink:var(--qc-ink);
+  --orbit-secondary:var(--qc-secondary);
+  --orbit-line:var(--qc-line);
+  /* Small text sits on tinted fills, so it takes the darker ink tokens. */
+  --orbit-accent:var(--qc-accent-ink);
+  --orbit-tint:var(--qc-tint);
+  /* Field outlines keep 3:1 against the card in both themes. */
+  --orbit-input:color-mix(in srgb,var(--qc-ink) 54%,var(--qc-card));
+  --qc-action-hover:color-mix(in oklab,var(--qc-action) 88%,var(--qc-on-action));
+  --oc-good:var(--qc-accent-ink);
+  --oc-warn:var(--qc-amber-ink);
+  --oc-bad:var(--qc-danger);
+  --oc-amber-soft:color-mix(in srgb,var(--qc-amber) 16%,transparent);
+  --dsw-font-family:var(--qc-font);
+  --ds-font-family-code:var(--qc-mono);
+  --oc-close:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='m4 4 8 8m0-8-8 8'/%3E%3C/svg%3E");
+  --oc-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 4 4 4-4 4'/%3E%3C/svg%3E");
+  --oc-enter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 5v6a3 3 0 0 1-3 3H5m4-4-4 4 4 4'/%3E%3C/svg%3E");
+  --oc-note-add:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M8 3v10M3 8h10'/%3E%3C/svg%3E");
+  --oc-note-edit:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m10.5 3 2.5 2.5L6 12.5l-3 .5.5-3Z'/%3E%3C/svg%3E");
+  color:var(--qc-ink);
+  font-family:var(--qc-font);
+  letter-spacing:-.008em;
+}
+#root :is(.oc-agents,.oc-palette) button {
+  min-height:30px;
+  gap:6px;
+  border-radius:8px;
+  font-weight:600;
+  font-size:12.5px;
+}
+#root :is(.oc-agents,.oc-palette) button:focus-visible { outline-color:var(--qc-focus); }
+#root :is(.oc-agents,.oc-palette,.oc-review,.oc-checks) :is(code,pre,kbd) { letter-spacing:0; }
+@media (pointer:coarse) {
+  #root :is(.oc-agents,.oc-palette) button { min-height:44px; }
+}
+
+/* Board */
+#root .oc-agents {
+  container:oc-board / inline-size;
+  box-sizing:border-box;
+  height:100%;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  background:var(--qc-canvas);
+  font-size:13px;
+  line-height:1.45;
+}
+#root .oc-board {
+  box-sizing:border-box;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:9px;
+  max-width:1240px;
+  margin-inline:auto;
+  padding:10px var(--qc-edge) max(10px,env(safe-area-inset-bottom));
+}
+#root .oc-board-heading {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:6px 8px;
+}
+#root .oc-board-title h1 { margin:0; font:720 21px/1.2 var(--qc-font); letter-spacing:-.035em; }
+#root .oc-board-title p { margin:1px 0 0; font-size:12.5px; color:var(--qc-secondary); }
+#root .oc-bar { display:flex; align-items:center; gap:4px; color:var(--qc-secondary); }
+#root .oc-bar button { white-space:nowrap; }
+#root .oc-bar .oc-launch { padding-inline:10px 13px; background:var(--qc-action); color:var(--qc-on-action); }
+#root .oc-bar .oc-launch:focus-visible { outline-color:var(--qc-on-action); outline-offset:-4px; }
+
+/* One quiet toolbar for every developer view. New session stays the only
+   filled action on the page. */
+#root .oc-board-tools {
+  grid-column:1 / -1;
+  display:flex;
+  flex-wrap:wrap;
+  gap:3px;
+  padding:3px;
+  border:1px solid var(--qc-line);
+  border-radius:11px;
+  background:var(--qc-card);
+}
+#root .oc-board-tools:empty { display:none; }
+#root .oc-board-tools > button {
+  justify-content:center;
+  padding:4px 11px;
+  border-color:transparent;
+  background:transparent;
+  color:var(--qc-secondary);
+  white-space:nowrap;
+}
+#root .oc-board-tools > button svg { width:15px; height:15px; }
+#root .oc-board-tools > button.oc-perf-open { margin-inline-start:auto; }
+#root .oc-board-tools > button.otp-open[data-waiting="true"] {
+  background:var(--oc-amber-soft);
+  color:var(--oc-warn);
+  white-space:normal;
+  font-variant-numeric:tabular-nums;
+}
+
+#root .oc-board-grid { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:8px; }
+#root .oc-board-side {
+  container-type:inline-size;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:8px;
+  min-width:0;
+}
+#root .oc-board-list { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; min-width:0; }
+#root .oc-list-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:5px 8px; }
+
+#root .oc-segments {
+  display:flex;
+  gap:2px;
+  max-width:100%;
+  box-sizing:border-box;
+  padding:3px;
+  overflow-x:auto;
+  overscroll-behavior-inline:contain;
+  scrollbar-width:none;
+  border-radius:10px;
+  background:var(--qc-chip);
+}
+#root .oc-segments button {
+  flex:none;
+  min-height:26px;
+  padding:2px 8px;
+  border-radius:7px;
+  color:var(--qc-secondary);
+  white-space:nowrap;
+}
+#root .oc-segments button[aria-pressed="true"] {
+  background:var(--qc-card);
+  border-color:var(--qc-line);
+  color:var(--qc-ink);
+  box-shadow:0 1px 2px rgb(0 0 0 / .08);
+}
+#root .oc-segments span { font-size:11.5px; font-weight:560; font-variant-numeric:tabular-nums; color:var(--qc-secondary); }
+#root .oc-segments button[data-filter="waiting"][data-empty="false"] span {
+  padding-inline:6px;
+  border-radius:99px;
+  background:var(--oc-amber-soft);
+  color:var(--oc-warn);
+  font-weight:700;
+}
+#root .oc-find {
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex:0 1 250px;
+  min-height:33px;
+  padding:0 10px;
+  border:1px solid var(--qc-strong);
+  border-radius:9px;
+  background:var(--qc-card);
+  color:var(--qc-secondary);
+}
+#root .oc-find:focus-within { border-color:var(--qc-focus); box-shadow:0 0 0 3px var(--qc-tint); }
+#root :is(.oc-find,.oc-prompt) input {
+  flex:1;
+  min-width:0;
+  padding:0;
+  border:0;
+  outline:none;
+  background:none;
+  color:var(--qc-ink);
+  font:500 13px/1.5 var(--qc-font);
+}
+#root :is(.oc-find,.oc-prompt) input::placeholder { color:var(--qc-secondary); opacity:1; }
+
+/* Sessions share one surface per state. Hairlines replace separate cards. */
+#root .oc-group {
+  border:1px solid var(--qc-line);
+  border-radius:12px;
+  background:var(--qc-card);
+  overflow:clip;
+}
+#root .oc-group h2 {
+  margin:0;
+  padding:5px 10px;
+  border-block-end:1px solid var(--qc-line);
+  background:color-mix(in srgb,var(--qc-chip) 50%,transparent);
+  color:var(--qc-secondary);
+  font:680 12px/1.4 var(--qc-font);
+}
+#root .oc-group:has(> .sa-row > [data-pending="true"]) { border-color:color-mix(in srgb,var(--qc-amber) 46%,var(--qc-line)); }
+#root .oc-group:has(> .sa-row > [data-pending="true"]) h2 { background:var(--oc-amber-soft); color:var(--oc-warn); }
+#root .oc-group > .oc-filters {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:4px;
+  padding:3px 6px 3px 10px;
+  border-block-start:1px solid var(--qc-line);
+  color:var(--qc-secondary);
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+}
+#root .oc-group > .oc-filters > span { margin-inline-end:auto; }
+#root .oc-group > .oc-filters button { color:var(--qc-accent-ink); }
+#root .oc-agents .sa-row { margin:0; gap:2px; padding-inline-end:6px; }
+#root .oc-agents .sa-row + .sa-row { border-block-start:1px solid var(--qc-line); }
+#root .oc-agents .sa-row > .oc-agent {
+  display:flex;
+  gap:7px;
+  min-height:42px;
+  padding:4px 4px 4px 10px;
+  border:0;
+  border-radius:0;
+  background:none;
+}
+#root .oc-agent .oc-main { gap:1px; }
+#root .oc-agent strong { font-size:13.5px; font-weight:650; letter-spacing:-.015em; }
+#root .oc-agent small { font-size:12px; font-weight:480; color:var(--qc-secondary); }
+#root .oc-agent small svg { margin-inline-end:5px; vertical-align:-2px; color:var(--qc-muted); }
+#root .oc-badge {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:30px;
+  height:30px;
+  border-radius:9px;
+  background:var(--qc-chip);
+  color:var(--qc-secondary);
+}
+#root .oc-badge[data-state="running"] { background:var(--qc-tint); color:var(--qc-accent-ink); }
+#root .oc-badge[data-state="failed"] { color:var(--oc-bad); }
+#root .oc-agent[data-pending="true"] .oc-badge { background:var(--oc-amber-soft); color:var(--oc-warn); }
+#root .oc-time { flex:0 0 52px; font-size:12px; font-weight:480; color:var(--qc-secondary); text-align:end; font-variant-numeric:tabular-nums; }
+#root .oc-next {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex:none;
+  gap:3px;
+  min-width:68px;
+  color:var(--qc-secondary);
+  font-size:12.5px;
+}
+#root .oc-next[data-action="review"] { color:var(--qc-accent-ink); }
+#root .oc-next[data-action="respond"] {
+  justify-content:center;
+  box-sizing:border-box;
+  min-width:82px;
+  padding:5px 6px 5px 11px;
+  border-radius:8px;
+  background:var(--qc-action);
+  color:var(--qc-on-action);
+}
+
+/* One status pill across sessions, runs, roles and teams. */
+#root :is(.oc-agent .oc-state,.oc-delegation .od-state,.opr-dialog .opr-state,.otp-dialog .otp-status) {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  flex:none;
+  padding:2px 8px;
+  border-radius:99px;
+  background:color-mix(in srgb,currentColor 10%,transparent);
+  font-size:11.5px;
+  font-weight:620;
+  line-height:1.45;
+  white-space:nowrap;
+}
+#root .oc-agent .oc-state svg { width:13px; height:13px; }
+#root .oc-agent .oc-state i { width:6px; height:6px; }
+@media (prefers-reduced-motion:no-preference) {
+  #root .oc-agent .oc-state[data-state="running"] i { animation:oc-pulse 1.8s ease-in-out infinite; }
+}
+@keyframes oc-pulse { 50% { opacity:.45; transform:scale(.82); } }
+
+#root :is(.oc-empty,.otp-empty,.ocmp-empty) {
+  display:grid;
+  justify-items:center;
+  gap:4px;
+  max-width:none;
+  margin:0;
+  padding:18px 10px;
+  border:1px dashed var(--qc-strong);
+  border-radius:12px;
+  color:var(--qc-secondary);
+  text-align:center;
+}
+#root .oc-empty > svg { box-sizing:content-box; padding:9px; margin-block-end:6px; border-radius:11px; background:var(--qc-chip); }
+#root :is(.oc-empty strong,.otp-empty h2,.ocmp-empty h2) { margin:0; font:680 14.5px/1.4 var(--qc-font); letter-spacing:-.02em; color:var(--qc-ink); }
+#root :is(.oc-empty,.otp-empty,.ocmp-empty) p { margin:0; max-width:46ch; font-size:12.5px; text-wrap:pretty; }
+#root .oc-empty button { margin-block-start:10px; padding-inline:12px; border-color:var(--qc-strong); background:var(--qc-card); color:var(--qc-ink); }
+#root .oc-board-state { margin:0; padding:14px; border:1px solid var(--qc-line); border-radius:12px; background:var(--qc-card); color:var(--qc-secondary); }
+#root .oc-board-state [role="alert"] { color:var(--oc-bad); }
+#root .oc-board-state a { color:var(--qc-accent-ink); }
+
+@container oc-board (min-width:900px) {
+  #root .oc-board-grid[data-side="true"] { grid-template-columns:minmax(0,1fr) minmax(290px,340px); gap:18px; }
+  #root .oc-board-side { grid-area:1 / 2; }
+  #root .oc-board-grid[data-side="true"] > .oc-board-list { grid-area:1 / 1; }
+}
+@container oc-board (max-width:620px) {
+  #root .oc-board { gap:8px; padding-block-start:6px; }
+  /* The summary gets its own line below the title and actions. */
+  #root .oc-board-heading { gap:10px; }
+  #root .oc-board-title { display:contents; }
+  #root .oc-board-title h1 { grid-area:1 / 1; }
+  #root .oc-board-title p { grid-area:2 / 1 / auto / -1; margin-block-start:-8px; }
+  #root .oc-bar { grid-area:1 / 2; }
+  #root .oc-board-tools > button { flex:1 1 auto; margin:0; }
+  #root .oc-board-tools > button.oc-perf-open { margin-inline-start:0; }
+  #root .oc-list-head > * { flex:1 1 100%; }
+  #root .oc-segments{flex-wrap:wrap;overflow:visible}
+  #root .oc-segments button{flex:1 0 auto;justify-content:center;padding-inline:6px}
+  #root .oc-agents .sa-row > .oc-agent { gap:10px; padding-inline-start:12px; }
+  #root .oc-time, #root .oc-next:not([data-action="respond"]) { display:none; }
+  /* A decision keeps its action. The reason moves below the title. */
+  #root .oc-agents .sa-row > .oc-agent[data-pending="true"] {
+    display:grid;
+    grid-template-columns:30px minmax(0,1fr) auto;
+    gap:4px 10px;
+  }
+  #root .oc-agent[data-pending="true"] .oc-state { grid-area:2 / 2; justify-self:start; }
+  #root .oc-agent[data-pending="true"] .oc-next { grid-area:1 / 3 / span 2; }
+}
+/* The phone header fits both actions beside the title without wrapping. */
+@container oc-board (max-width:420px) {
+  #root .oc-segments button{flex-direction:column;gap:1px;line-height:1.25;padding:4px 3px;font-size:12px}
+  #root .oc-segments button span{font-weight:660}
+  #root .oc-bar { gap:2px; }
+  #root .oc-bar button { padding-inline:7px; }
+  #root .oc-bar .oc-launch { padding-inline:8px 10px; }
+}
+@media (hover:hover) {
+  #root :is(.oc-bar,.oc-board-tools) > button:enabled:hover { background:var(--qc-chip); color:var(--qc-ink); }
+  #root .oc-bar > .oc-launch:enabled:hover { background:var(--qc-action-hover); color:var(--qc-on-action); }
+  #root .oc-segments button:not([aria-pressed="true"]):hover { color:var(--qc-ink); background:color-mix(in srgb,var(--qc-card) 55%,transparent); }
+  #root :is(.oc-empty,.oc-group > .oc-filters) button:hover { background:var(--qc-chip); }
+  #root .oc-agents .sa-row:has(> .oc-agent:enabled:hover) { background:color-mix(in srgb,var(--qc-chip) 55%,transparent); }
+  #root .oc-agent:enabled:hover .oc-next[data-action="open"] { color:var(--qc-ink); }
+  #root .oc-agent:enabled:hover .oc-next[data-action="respond"] { background:var(--qc-action-hover); }
+}
+@media (pointer:coarse) {
+  #root .oc-segments button, #root .oc-find { min-height:44px; }
+  #root :is(.oc-find,.oc-prompt) input { font-size:16px; }
+}
+
+/* Developer dialogs. Each panel keeps its own body layout. */
+#root :is(dialog.otp-dialog,dialog.ocmp-dialog,dialog.oc-perf,dialog.oc-review,dialog.oc-checks,.oc-delegation dialog) {
+  border:1px solid var(--qc-strong);
+  border-radius:16px;
+  background:var(--qc-card);
+  box-shadow:var(--qc-shadow);
+  scrollbar-width:thin;
+}
+#root :is(dialog.otp-dialog,dialog.ocmp-dialog,dialog.oc-perf,dialog.oc-review,dialog.oc-checks,.oc-delegation dialog,.oc-palette)::backdrop {
+  background:rgb(12 20 17 / .44);
+  backdrop-filter:blur(3px);
+}
+#root :is(.otp-dialog,.ocmp-dialog,.oc-perf,.oc-review,.oc-checks,.opr-dialog) > header {
+  position:sticky;
+  inset-block-start:0;
+  z-index:3;
+  box-sizing:border-box;
+  min-height:52px;
+  padding-block:9px;
+  gap:5px;
+  border-block-end:1px solid var(--qc-line);
+  background:var(--qc-card);
+}
+#root :is(.otp-dialog,.ocmp-dialog,.oc-perf,.oc-review,.oc-checks,.opr-dialog) > header h1 {
+  font:700 16.5px/1.35 var(--qc-font);
+  letter-spacing:-.025em;
+  border-radius:4px;
+  outline-offset:3px;
+}
+#root :is(.otp-dialog,.ocmp-dialog,.oc-perf,.oc-review,.oc-checks,.opr-dialog) > header > button:not(.otp-primary,.ocmp-primary) {
+  border-color:transparent;
+  background:transparent;
+  color:var(--qc-secondary);
+}
+/* The button keeps its Close text for assistive technology. */
+#root :is(.otp-dialog,.ocmp-dialog,.oc-perf,.oc-review,.oc-checks,.opr-dialog,.odemo-view) > header > form > button {
+  justify-content:center;
+  width:32px;
+  min-height:32px;
+  padding:0;
+  gap:0;
+  border-color:transparent;
+  background:transparent;
+  color:var(--qc-secondary);
+  font-size:0;
+}
+#root :is(.otp-dialog,.ocmp-dialog,.oc-perf,.oc-review,.oc-checks,.opr-dialog,.odemo-view) > header > form > button::before {
+  content:"";
+  width:16px;
+  height:16px;
+  background:currentColor;
+  mask:var(--oc-close) center / contain no-repeat;
+}
+#root .oc-agents dialog progress {
+  appearance:none;
+  display:block;
+  width:100%;
+  height:5px;
+  overflow:hidden;
+  border:0;
+  border-radius:99px;
+  background:var(--qc-strong);
+}
+#root .oc-agents dialog progress::-webkit-progress-bar { background:transparent; }
+#root .oc-agents dialog progress::-webkit-progress-value { border-radius:99px; background:var(--qc-accent); }
+#root .oc-agents dialog progress::-moz-progress-bar { border-radius:99px; background:var(--qc-accent); }
+@media (hover:hover) {
+  #root :is(.otp-dialog,.ocmp-dialog,.oc-perf,.oc-review,.oc-checks,.opr-dialog,.odemo-view) > header :is(form > button,button:not(.otp-primary,.ocmp-primary)):enabled:hover {
+    background:var(--qc-chip);
+    color:var(--qc-ink);
+  }
+}
+@media (pointer:coarse) {
+  #root :is(.otp-dialog,.ocmp-dialog,.oc-perf,.oc-review,.oc-checks,.opr-dialog,.odemo-view) > header button { min-height:44px; }
+  #root :is(.otp-dialog,.ocmp-dialog,.oc-perf,.oc-review,.oc-checks,.opr-dialog,.odemo-view) > header > form > button { width:44px; }
+}
+/* Phones get a bottom sheet, with Close beside the title. */
+@media (max-width:38rem) {
+  #root :is(dialog.otp-dialog,dialog.ocmp-dialog,dialog.oc-perf,dialog.oc-review,dialog.oc-checks,.oc-delegation dialog):modal {
+    width:100%;
+    max-width:100%;
+    max-height:calc(100dvh - 24px);
+    margin-block:auto 0;
+    margin-inline:0;
+    border-width:1px 0 0;
+    border-radius:16px 16px 0 0;
+    padding-block-end:env(safe-area-inset-bottom);
+  }
+  #root .oc-delegation > dialog:modal { padding-block-end:max(16px,env(safe-area-inset-bottom)); }
+  /* Only a header with a primary action needs a second row. */
+  #root :is(.otp-dialog,.ocmp-dialog) > header:has(> :is(.otp-primary,.ocmp-primary)) h1 { flex:1 1 calc(100% - 60px); }
+  #root :is(.otp-dialog,.ocmp-dialog) > header > button { order:1; }
+  #root :is(.otp-dialog,.ocmp-dialog) > header > button:not(.otp-primary,.ocmp-primary) { border-color:var(--qc-line); }
+  #root :is(.otp-dialog,.ocmp-dialog) > header > :is(.otp-primary,.ocmp-primary) { flex:1; justify-content:center; }
+}
+
+/* Quick switch */
+#root .oc-palette {
+  box-sizing:border-box;
+  width:min(600px,100% - 24px);
+  max-width:none;
+  max-height:min(560px,100dvh - 32px);
+  margin:clamp(12px,12dvh,120px) auto auto;
+  padding:0;
+  overflow:hidden;
+  border:1px solid var(--qc-strong);
+  border-radius:14px;
+  background:var(--qc-card);
+  box-shadow:var(--qc-shadow);
+}
+#root .oc-palette[open] { display:flex; flex-direction:column; }
+#root .oc-palette:modal { overscroll-behavior:contain; }
+#root .oc-palette::backdrop { overflow:hidden; overscroll-behavior:contain; }
+#root .oc-prompt {
+  display:flex;
+  align-items:center;
+  flex:none;
+  gap:6px;
+  padding:6px 8px 6px 10px;
+  border-block-end:1px solid var(--qc-line);
+  color:var(--qc-secondary);
+}
+#root .oc-prompt input { font-size:15px; }
+#root .oc-prompt form { margin:0; }
+#root .oc-prompt button, #root .oc-palette-keys kbd {
+  justify-content:center;
+  min-height:22px;
+  padding:2px 7px;
+  border:1px solid var(--qc-line);
+  border-radius:6px;
+  background:var(--qc-chip);
+  color:var(--qc-secondary);
+  font:560 11px/1.4 var(--qc-mono);
+}
+#root .oc-options { flex:0 1 auto; min-height:0; padding:4px 6px 6px; overflow:auto; scrollbar-width:thin; scroll-padding-block:30px 6px; }
+#root .oc-options:not(:has([role="option"])) { display:none; }
+#root .oc-options-label { padding:6px 7px 2px; color:var(--qc-secondary); font-size:11.5px; font-weight:680; }
+#root .oc-options [role="option"] {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-height:32px;
+  box-sizing:border-box;
+  padding:3px 7px;
+  border-radius:8px;
+  color:var(--qc-ink);
+  font-size:13.5px;
+  font-weight:590;
+  cursor:pointer;
+}
+#root .oc-options [role="option"] > svg { flex:none; color:var(--qc-secondary); }
+#root .oc-options small {
+  flex:0 1 auto;
+  max-width:42%;
+  margin-inline-start:auto;
+  overflow:hidden;
+  color:var(--qc-secondary);
+  font-size:12px;
+  font-weight:500;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+#root .oc-options [aria-selected="true"] { background:var(--qc-tint); }
+#root .oc-options [aria-selected="true"] > svg { color:var(--qc-accent-ink); }
+#root .oc-options [aria-selected="true"]::after {
+  content:"";
+  flex:none;
+  width:14px;
+  height:14px;
+  background:var(--qc-accent);
+  mask:var(--oc-enter) center / contain no-repeat;
+}
+#root .oc-palette > p { margin:0; padding:20px 16px; color:var(--qc-secondary); font-size:13px; text-align:center; }
+#root .oc-palette > p [role="alert"] { color:var(--oc-bad); }
+#root .oc-palette > p a { color:var(--qc-accent-ink); }
+#root .oc-palette-keys {
+  display:flex;
+  flex:none;
+  gap:10px;
+  padding:5px 10px;
+  border-block-start:1px solid var(--qc-line);
+  background:color-mix(in srgb,var(--qc-chip) 50%,transparent);
+  color:var(--qc-secondary);
+  font-size:11.5px;
+}
+#root .oc-palette-keys span { display:inline-flex; align-items:center; gap:6px; }
+#root .oc-palette-keys span:last-child { margin-inline-start:auto; }
+#root .oc-palette-keys kbd { display:inline-grid; place-items:center; min-width:20px; box-sizing:border-box; padding-inline:5px; }
+@media (pointer:coarse) {
+  #root .oc-options [role="option"] { min-height:44px; }
+  #root .oc-options [aria-selected="true"]::after, #root .oc-palette-keys { display:none; }
+  #root .oc-prompt button { min-width:44px; min-height:44px; margin-block:-7px; border:0; background:none; font-size:0; }
+  #root .oc-prompt button::before { content:""; width:18px; height:18px; background:currentColor; mask:var(--oc-close) center / contain no-repeat; }
+}
+
+/* Masked icons and raised states disappear in forced colors. */
+@media (forced-colors:active) {
+  #root :is(.oc-options [aria-selected="true"],.oc-segments button[aria-pressed="true"]) { outline:2px solid Highlight; outline-offset:-2px; }
+  #root :is(.otp-dialog,.ocmp-dialog,.oc-perf,.oc-review,.oc-checks,.opr-dialog,.odemo-view) > header > form > button::before,
+  #root .oc-options [aria-selected="true"]::after,
+  #root .oc-prompt button::before,
+  #root :is(.oc-inbox,.odemo) > summary::after,
+  #root .oc-inbox .oc-inbox-dismiss::before,
+  #root .oc-review button.or-note::before { forced-color-adjust:none; background:ButtonText; }
+  #root .oc-next[data-action="respond"] { border:1px solid ButtonText; }
+}

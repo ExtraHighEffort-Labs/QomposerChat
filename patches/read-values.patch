@@ -1,0 +1,45 @@
+Index: index.ts
+===================================================================
+--- index.ts
++++ index.ts
+@@ -1,3 +1,6 @@
+ /** Duplicate-install-safe JSON and immutable-value helpers. @module @deepseek-ai/dsh-util-values */
++
++import { isReadLines } from './read-lines.ts'
++export { createReadLines, isReadLines } from './read-lines.ts'
+ 
+ /** A value that round-trips through JSON without loss. */
+@@ -80,5 +83,5 @@
+ 
+ /** Validate lossless JSON iteratively, optionally materializing a detached snapshot. */
+-function walkJsonValue(value: unknown, detach: boolean): JsonValue | true | undefined {
++function walkJsonValue(value: unknown, detach: boolean, shareLines = false): JsonValue | true | undefined {
+   const ancestors = new Set<object>()
+   let root: JsonValue | undefined
+@@ -102,5 +105,7 @@
+   let current: unknown = value
+   for (;;) {
+-    if (current === null) {
++    if ((shareLines || !detach) && isReadLines(current)) {
++      assign(current as JsonValue)
++    } else if (current === null) {
+       assign(null)
+     } else if (typeof current === 'boolean' || typeof current === 'string') {
+@@ -175,4 +180,10 @@
+ }
+ 
++/** Result and event snapshots will be frozen. Share only the reader's own
++ * immutable rows. Public snapshotJsonValue still detaches everything. */
++export function snapshotResultJson<T>(value: T): T | undefined {
++  return walkJsonValue(value, true, true) as T | undefined
++}
++
+ /**
+  * Test the same lossless JSON rules as {@link snapshotJsonValue} without detaching the value.
+@@ -225,5 +236,5 @@
+     const node = task.node
+     if (node === null || typeof node !== 'object') continue
+-    if (node instanceof AbortSignal) continue
++    if (isReadLines(node) || node instanceof AbortSignal) continue
+     if (seen.has(node)) continue
+     seen.add(node)

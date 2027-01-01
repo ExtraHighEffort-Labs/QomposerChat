@@ -1,0 +1,162 @@
+#root button.ob-launch,
+#root .ob-dialog button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-inline-size:32px;
+  min-block-size:32px;
+  padding:5px 10px;
+  border:1px solid var(--orbit-line);
+  border-radius:9px;
+  font:500 .8125rem/1.4 var(--dsw-font-family);
+  color:var(--orbit-ink);
+  background:transparent;
+  cursor:pointer;
+}
+#root button.ob-launch {
+  border-color:transparent;
+  padding:4px;
+  color:var(--orbit-secondary);
+  flex:none;
+}
+@container (max-width: 620px) {
+  #root .ob-launch span { display:none; }
+}
+@media (max-width: 680px) {
+  #root .ob-launch span { display:none; }
+}
+#root button.ob-launch:focus-visible,
+#root .ob-dialog :is(button,summary,select,input,textarea):focus-visible {
+  outline:2px solid var(--orbit-accent);
+  outline-offset:1px;
+}
+#root dialog.ob-dialog {
+  --ob-pad:clamp(14px,3vw,22px);
+  box-sizing:border-box;
+  margin:auto;
+  padding:0;
+  inline-size:min(32rem,100% - 24px);
+  max-inline-size:none;
+  max-block-size:92dvh;
+  overflow:auto;
+  border:1px solid var(--orbit-line);
+  border-radius:18px;
+  background:var(--orbit-surface);
+  color:var(--orbit-ink);
+  color-scheme:light;
+  box-shadow:0 28px 92px -20px #102a2270;
+  text-align:start;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  font:400 .875rem/1.5 var(--dsw-font-family);
+}
+body[data-ds-dark-theme] #root dialog.ob-dialog { color-scheme:dark; }
+#root .ob-dialog[open] { display:flex; flex-direction:column; }
+#root .ob-dialog:modal { overscroll-behavior:contain; }
+.ob-dialog::backdrop {
+  overflow:hidden;
+  overscroll-behavior:contain;
+  background:#071c164d;
+  backdrop-filter:blur(3px);
+}
+#root .ob-dialog :is(h1,h2,form,p,ul) { margin:0; }
+#root .ob-heading, #root .ob-actions, #root .ob-dialog li > :is(div,button) {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+#root .ob-heading {
+  justify-content:space-between;
+  padding:14px var(--ob-pad);
+  border-block-end:1px solid var(--orbit-line);
+}
+#root .ob-heading h1 { font-size:1.2rem; font-weight:620; letter-spacing:-.02em; }
+#root .ob-body {
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:16px var(--ob-pad) var(--ob-pad);
+  scroll-padding-block:14px;
+  user-select:text;
+}
+#root .ob-dialog h2 { font-size:1rem; font-weight:600; }
+#root .ob-dialog p { color:var(--orbit-secondary); }
+#root .ob-dialog nav { margin-block:16px; }
+#root .ob-dialog ul { list-style:none; padding:0; }
+#root .ob-dialog nav > ul {
+  max-block-size:clamp(7rem,25dvh,15rem);
+  overflow:auto;
+  margin-block-start:4px;
+  padding:3px;
+  scroll-padding:3px;
+}
+#root .ob-dialog ul ul:not(.ob-deep) {
+  margin-inline-start:10px;
+  padding-inline-start:9px;
+  border-inline-start:1px solid var(--orbit-line);
+}
+#root .ob-dialog li > :is(div,button) {
+  justify-content:space-between;
+  box-sizing:border-box;
+  inline-size:100%;
+  padding:8px;
+  border:0;
+  border-radius:9px;
+  text-align:start;
+  white-space:normal;
+}
+#root .ob-dialog li span {
+  color:var(--orbit-accent);
+  flex:none;
+  max-inline-size:50%;
+  font-size:.8125rem;
+}
+#root .ob-dialog [aria-current] {
+  background:var(--orbit-tint);
+  font-weight:600;
+}
+#root .ob-body > :is(form,details) {
+  border-block-start:1px solid var(--orbit-line);
+  padding-block-start:14px;
+}
+#root .ob-summary { margin-block-start:16px; }
+#root .ob-summary summary {
+  cursor:pointer;
+  font-weight:550;
+  padding-block:6px;
+}
+#root .ob-dialog label {
+  display:block;
+  margin-block:12px 4px;
+  font-weight:500;
+}
+#root .ob-dialog :is(input,select,textarea) {
+  display:block;
+  box-sizing:border-box;
+  inline-size:100%;
+  min-inline-size:0;
+  min-block-size:38px;
+  padding:7px 9px;
+  font:inherit;
+  font-size:max(1rem,1em);
+  color:inherit;
+  background:var(--orbit-surface);
+  border:1px solid var(--orbit-secondary);
+  border-radius:9px;
+}
+#root .ob-dialog textarea { resize:vertical; }
+#root .ob-excerpt { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+#root .ob-body form p { margin-block-end:6px; font-size:.8125rem; }
+#root .ob-actions { flex-wrap:wrap; margin-block-start:12px; }
+#root .ob-actions span { flex:1 1 10rem; font-size:.8125rem; }
+#root .ob-dialog button[type="submit"] { background:var(--qc-action); color:var(--qc-on-action); padding-inline:14px; }
+#root .ob-dialog form .ob-actions span { color:var(--oc-bad); }
+#root .ob-dialog button:disabled { opacity:.6; cursor:default; }
+@media (hover:hover) {
+  #root button.ob-launch:hover,
+  #root .ob-dialog button:enabled:hover:not([type="submit"]) { background:var(--orbit-soft); }
+  #root .ob-dialog summary:hover { color:var(--orbit-accent); }
+}
+@media (pointer:coarse) {
+  #root .ob-dialog :is(button,input,select,summary) { min-block-size:48px; }
+}

@@ -1,0 +1,234 @@
+/* One frame around the native session, group or developer surface. Let
+   the host keep solving the editor and terminal tracks to its right. */
+#root .qc-shell {
+  display:flex;position:relative;flex:1 1 0%;width:100%;height:100%;min-height:0;min-width:0;
+  container:studio / inline-size;isolation:isolate;overflow:clip;
+  background:var(--qc-canvas);color:var(--qc-ink);font:500 14px/1.5 var(--qc-font);
+}
+#root .qc-rail-seat,#root .qc-modal-seat {display:contents}
+#root .qc-shell:is(.qc-direct,.qc-panel){
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr)
+}
+#root .qc-shell .qc-rail-seat>.qc-rail{grid-column:1;grid-row:1}
+#root .qc-shell>:is(.qc-primary-chat,.ConversationRoot__root){grid-column:2;grid-row:1}
+#root .qc-shell>.gd-panel{grid-column:3;grid-row:1}
+#root .qc-shell>.gd-panel[data-mode=overlay]{grid-column:auto;grid-row:auto}
+#root .qc-shell .qc-workspace{min-width:0;min-height:0;container:workspace / inline-size}
+#root .qc-shell .qc-thread-studio{flex:0 0 auto}
+#root .qc-shell[data-studio=hidden] .qc-thread-studio{display:none}
+#root .qc-shell[data-studio=expanded] .qc-thread-studio{flex:1}
+#root .qc-shell[data-studio=expanded] .qc-primary-chat>.qc-group,
+#root .qc-shell[data-studio=expanded] .qc-primary-chat>.qc-welcome-state,
+#root .qc-shell[data-studio=expanded] .ConversationRoot__root>[data-conversation-content]{display:none}
+#root .qc-shell .ConversationRoot__root {flex:1;min-height:0;min-width:0;overflow:clip;background:var(--qc-canvas)}
+/* Upstream positions its invisible resize strips from a preferred column
+   width of at least 680px. At 390px even the zero-width strip and its glow
+   can scroll a focused conversation sideways. Clamp both to the safe zone. */
+#root .qc-direct .ConversationRoot__widthHandle[data-side=right]{
+  left:min(calc(100% - 24px),calc(50% - var(--dsh-chat-end-inset)/2 + var(--dsh-chat-content-width)/2 + 24px))
+}
+#root .qc-direct .ConversationRoot__widthHandle[data-side=left]{
+  right:min(calc(100% - 24px),calc(50% + var(--dsh-chat-end-inset)/2 + var(--dsh-chat-content-width)/2 + 24px))
+}
+#root .AppFrame__frame[data-sidebar-collapsed]:not([data-sidebar-drawer]):has(.qc-shell) .AppFrame__sidebarCol,
+#root .AppFrame__frame:has(.qc-shell) [data-shell-leading],
+#root .AppFrame__frame:not([data-sidebar-drawer],[data-sidebar-collapsed]) .qc-shell .qc-rail-seat{display:none}
+#root .AppFrame__frame[data-sidebar-collapsed]:not([data-sidebar-drawer]):has(.qc-shell) .AppFrame__centerCol{grid-column:1/3}
+#root .AppFrame__frame .AppFrame__mainPanel[data-global-panel]:has(.qc-shell){padding-block-start:0}
+#root .AppFrame__frame:not([data-sidebar-drawer]):has(.qc-primary-chat[data-chat-focus]) > :is(.AppFrame__sidebarCol,[data-side="sidebar"]),
+#root .qc-shell .qc-settings .qc-sidebar{display:none}
+#root .AppFrame__frame:has(.qc-primary-chat[data-chat-focus]) .AppFrame__centerCol{grid-column:1/3}
+#root [data-sidebar-drawer] .qc-direct .qc-focus .qc-companion{margin-inline-start:0}
+#root .qc-shell .qc-subview{display:flex;flex-direction:column;min-width:0;min-height:0;flex:1}
+#root .qc-subview-body{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;overflow:auto}
+#root .qc-shell .qc-panel-return{
+  position:static;flex:none;min-height:var(--qc-bar);height:auto;padding:2px var(--qc-inset);
+  gap:10px;border-block-end:1px solid var(--qc-line);background:var(--qc-canvas)
+}
+#root .qc-shell .qc-panel-return>button:last-child{margin-inline-start:auto}
+#root .qc-panel-return>i{height:16px;border-inline-start:1px solid var(--qc-strong)}
+#root .qc-panel-return>strong{letter-spacing:-.025em}
+#root .qc-shell .qc-panel-return button{gap:5px;padding-inline:7px;white-space:nowrap}
+#root .qc-shell .qc-panel-return svg{color:var(--qc-secondary)}
+#root .qc-shell .qc-welcome-state{
+  display:flex;gap:12px;flex:1;align-items:center;justify-content:center;flex-wrap:wrap;
+  align-content:center;padding:20px;text-align:center
+}
+#root .qc-shell .qc-welcome-state h2{flex-basis:100%;letter-spacing:-.03em;font-size:20px}
+#root .qc-shell .qc-welcome-state button{background:var(--qc-card);border:1px solid var(--qc-line)}
+#root .qc-shell .qc-welcome-state .qc-primary{background:var(--qc-action);color:var(--qc-on-action)}
+#root .qc-shell .qc-blank-mark{display:flex;justify-content:center}
+#root .qc-blank-mark svg{width:58px;height:58px}
+
+/* The title, team presence and actions live on one baseline. */
+#root .qc-editorial-head{
+  position:relative;z-index:3;display:flex;flex:none;align-items:center;min-width:0;gap:6px;
+  padding:1px var(--qc-inset);min-height:var(--qc-bar);background:var(--qc-canvas);border-bottom:1px solid var(--qc-line);
+}
+#root .qc-head-actions{display:flex;flex:none;align-items:center;gap:4px;margin-inline-start:auto}
+#root .qc-shell :is(.qc-editorial-head,.qc-direct-actions) button,
+#root .qc-shell .qc-group-lead{
+  flex:none;gap:6px;letter-spacing:-.012em;border-radius:9px;
+  min-height:var(--qc-tools);padding-inline:7px;color:var(--qc-secondary);
+  font:620 13px/1.15 var(--qc-font);white-space:nowrap;transition:color .14s,background .14s,box-shadow .14s
+}
+#root .qc-shell .qc-editorial-head .qc-switch{
+  padding-inline:4px;gap:4px;color:var(--qc-ink);font:730 17px/1.2 var(--qc-font);letter-spacing:-.029em
+}
+#root .qc-editorial-head .qc-switch>svg{color:var(--qc-muted);width:14px}
+#root .qc-editorial-head .qc-title{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#root .qc-shell .qc-editorial-head .qc-people{gap:7px;min-width:0;padding-inline:5px;flex:0 1 auto}
+#root .qc-shell .qc-faces{display:flex;align-items:center;flex:none;padding-inline-start:5px}
+#root .qc-shell .qc-faces .qc-avatar{
+  height:25px;width:25px;padding:2px;border-radius:50%;background:var(--qc-card);border:1px solid var(--qc-line);
+  box-shadow:0 0 0 1.5px var(--qc-canvas);margin-inline-start:-5px
+}
+#root .qc-shell .qc-presence{
+  display:inline-flex;align-items:center;gap:6px;font:550 12px/1.25 var(--qc-font);
+  color:var(--qc-secondary);font-variant-numeric:tabular-nums
+}
+#root .qc-shell .qc-presence:before {
+  content:'';width:6px;height:6px;border-radius:50%;background:var(--qc-muted);
+}
+#root .qc-shell .qc-presence[data-active=true]:before{background:var(--qc-accent);box-shadow:0 0 0 3px var(--qc-tint)}
+#root .qc-shell .qc-presence[data-waiting=true]:before{background:var(--qc-amber)}
+#root .qc-shell .qc-group-lead{
+  position:relative;display:flex;align-items:center;gap:4px;max-width:148px;min-width:30px;
+  color:var(--qc-secondary);font:600 12px/1.1 var(--qc-mono)
+}
+#root .qc-group-lead span{overflow:hidden;text-overflow:ellipsis}
+#root .qc-group-lead svg:first-child{color:var(--qc-amber);fill:color-mix(in srgb,var(--qc-amber) 18%,transparent)}
+#root .qc-group-lead svg:last-of-type{width:13px}
+#root .qc-shell .qc-group-lead select{position:absolute;inset:0;width:100%;height:100%;min-width:0;opacity:0}
+#root .qc-shell .qc-group-lead:focus-within{outline:2px solid var(--qc-focus)}
+#root .qc-shell .qc-group-lead:has(select:enabled):hover{background:var(--qc-chip)}
+#root .qc-shell .qc-head-actions :is(.qc-room-menu,.qc-group-size,.qc-head-add){padding:0}
+#root .qc-studio-choice{position:relative;display:inline-flex}
+#root .qc-shell .qc-studio-choice>.qc-picker-trigger[data-shown=true],
+#root .qc-shell .qc-details-toggle[aria-expanded=true]{
+  background:var(--qc-card);color:var(--qc-ink);
+  box-shadow:inset 0 0 0 1px var(--qc-strong),0 1px 3px #16180908
+}
+#root .qc-shell .qc-studio-choice>.qc-picker-trigger svg:last-child{width:13px}
+#root .qc-shell .qc-studio-choice>.qc-picker-trigger:hover{background:var(--qc-chip)}
+#root .qc-studio-modes{
+  position:absolute;inset-block-start:calc(100% + 5px);inset-inline-end:0;
+  z-index:18;display:grid;min-width:156px;padding:4px;
+  background:var(--qc-card);border:1px solid var(--qc-line);border-radius:13px;box-shadow:var(--qc-shadow)
+}
+#root .qc-shell .qc-studio-modes button{justify-content:flex-start;gap:9px}
+#root .qc-shell .qc-studio-modes button[aria-pressed=true]{color:var(--qc-accent);background:var(--qc-tint)}
+#root .qc-shell .qc-studio-modes button svg:nth-child(2){margin-inline-start:auto}
+#root .qc-shell .qc-head-actions .qc-group-stop{
+  background:color-mix(in srgb,var(--qc-danger) 10%,transparent);color:var(--qc-danger)
+}
+#root .qc-shell .qc-head-actions .qc-group-stop:enabled:hover{
+  background:color-mix(in srgb,var(--qc-danger) 20%,transparent)
+}
+#root .qc-shell .qc-head-error{font-size:13px;color:var(--qc-danger);padding:6px 12px}
+#root .qc-shell .qc-nav-open{display:none}
+#root .qc-shell:has(.qc-primary-chat[data-chat-focus]) :is(.qc-rail-seat,.qc-nav-open),
+#root .qc-shell .qc-studio-modes .qc-focus-option {display:none}
+#root .qc-shell .qc-group-size{position:relative}
+#root .qc-shell .qc-group-unread{
+  position:absolute;inset:-3px -3px auto auto;min-width:16px;line-height:16px;
+  font-size:11px;border-radius:12px;background:var(--qc-accent);color:var(--qc-canvas)
+}
+#root .qc-shell .qc-group-member[data-peer-highlight],
+#root .qc-shell .qc-group-mention[data-peer-highlight]{background:var(--qc-tint);color:var(--qc-accent)}
+#root .qc-shell .qc-illustration [data-peer-highlight]:not(:hover,:focus-visible){clip-path:none;filter:drop-shadow(0 0 6px #ffe3a29d)}
+
+/* Place the native utilities on the header grid; never duplicate native
+   controls. Keep their popovers, terminal target and tab actions intact. */
+#root .qc-direct .ConversationRoot__header:has(.qc-focus) {
+  background:var(--qc-canvas);border-color:var(--qc-line);min-height:var(--qc-bar);
+  grid-template:"menu back title tools more corner" auto "menu back status tools more corner" auto /
+    auto auto minmax(0,1fr) auto auto auto;
+  gap:0 4px;padding:1px var(--qc-inset)
+}
+#root .qc-direct .qc-companion{margin:0;padding-inline:4px;background:var(--qc-chip);color:var(--qc-secondary)}
+#root .qc-direct .qc-back-label{font-size:12.5px}
+#root .qc-direct .qc-meta{font:570 11.5px/1.35 var(--qc-font);gap:7px;color:var(--qc-secondary)}
+#root .qc-direct :is(.qc-direct-handle,.qc-direct-model){font:520 11px/1.25 var(--qc-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#root .qc-direct .qc-direct-handle{color:var(--qc-accent);font-weight:650}
+#root .qc-direct .qc-direct-model{background:var(--qc-chip);padding-inline:5px;border-radius:4px}
+#root .qc-direct .qc-meta .qc-signal{font-size:11.5px}
+#root .qc-direct .qc-meta .qc-signal svg{width:12px}
+#root .qc-direct .qc-direct-actions{display:flex;align-items:center;gap:4px}
+#root .qc-direct .qc-direct-actions .oc-review-open{font-size:0;gap:0;padding:0}
+#root .qc-direct .qc-direct-actions .oc-review-open svg{width:17px;height:17px}
+#root .qc-direct .ConversationRoot__header:has(.qc-chat-tools>[aria-expanded=false]) .ConversationRoot__headerUtilities > [data-slot] > :has(.qc-direct-actions){display:contents!important}
+#root .qc-direct .ConversationRoot__header .ConversationRoot__headerUtilities .qc-studio-choice button{padding-inline:8px}
+#root .qc-direct .ConversationRoot__header:has(.qc-focus) .ConversationRoot__headerUtilities [data-session-panel-toggle][aria-expanded=true]{color:var(--qc-accent);background:var(--qc-tint)}
+#root .qc-direct .ConversationRoot__header:has(.qc-focus) .ConversationRoot__crumbCurrent{font-size:14.5px;font-weight:690;line-height:1.3}
+#root .qc-direct .ConversationRoot__headerBlank .orbit-name{display:none}
+#root .qc-direct .ConversationRoot__headerBlank .qc-meta{align-self:center;grid-row:1/-1}
+#root .qc-direct .ConversationRoot__headerBlank .ConversationRoot__titleRow{grid-column:4/-1}
+#root .qc-shell .qc-nav-open{grid-area:menu}
+#root .qc-direct .ConversationRoot__header:has(.qc-focus) .ConversationRoot__headerCorner{margin:0}
+#root .qc-direct .qc-view-tools .qc-sidebar{display:inline-flex}
+@container studio (width < 900px){
+ #root .qc-shell .qc-nav-open{display:inline-flex;padding:0;min-width:var(--qc-hit,34px)}
+}
+@container workspace (max-width:800px){
+ #root .qc-shell .qc-editorial-head{gap:3px;padding-inline:var(--qc-inset)}
+ #root .qc-shell .qc-group-lead span{max-width:80px}
+ #root .qc-shell .qc-presence{display:none}
+}
+@container workspace (max-width:645px){
+ #root .qc-editorial-head .qc-group-lead span,#root .qc-shell .qc-head-actions button:not(.qc-studio-modes button)>span,
+ #root .qc-editorial-head .qc-picker-trigger svg:last-child{display:none}
+ #root .qc-shell .qc-editorial-head button,#root .qc-shell .qc-editorial-head .qc-group-lead{padding-inline:0}
+ #root .qc-shell .qc-editorial-head .qc-group-lead{min-width:var(--qc-hit,32px);justify-content:center}
+ #root .qc-shell .qc-head-actions{gap:2px}
+ #root .qc-shell .qc-editorial-head .qc-switch{font-size:15px;gap:2px}
+ #root .qc-shell .qc-editorial-head .qc-studio-modes button{padding-inline:9px}
+}
+@container workspace (max-width:520px){
+ #root .qc-editorial-head .qc-group-size[aria-pressed=false],#root .qc-editorial-head .qc-people .qc-avatar:nth-child(n+2){display:none}
+ #root .qc-shell .qc-studio-modes .qc-focus-option{display:flex}
+ #root .qc-shell .qc-editorial-head{gap:1px;padding:1px 3px}
+ #root .qc-shell .qc-editorial-head .qc-people{padding:0;min-width:var(--qc-hit,32px)}
+ #root .qc-editorial-head .qc-group-lead svg:last-of-type{display:none}
+ #root .qc-shell .qc-people .qc-faces{padding:0}
+ #root .qc-shell .qc-people .qc-faces .qc-avatar{margin:0}
+}
+@container workspace (max-width:410px){
+ #root .qc-editorial-head .qc-people{display:none}
+ #root .qc-shell .qc-editorial-head .qc-switch{font-size:14px;padding:0}
+ #root .qc-shell .qc-head-actions{gap:0}
+}
+@container workspace (max-width:367px){
+ #root .qc-shell .qc-editorial-head .qc-switch>svg{display:none}
+ #root .qc-shell .qc-editorial-head:has(.qc-group-stop) .qc-details-toggle{display:none}
+ #root .qc-shell .qc-editorial-head:has(.qc-head-add) .qc-head-add{display:none}
+}
+@container qc-conversation (max-width:820px) {
+ #root .qc-direct .qc-direct-actions .qc-picker-trigger>*:not(:first-child){display:none}
+ #root .qc-direct .ConversationRoot__header:has(.qc-focus){padding-inline:6px;gap:0 3px}
+ #root .qc-direct .ConversationRoot__header:has(.qc-chat-tools>[aria-expanded=true]){
+  grid-template:"menu back title more more" auto "menu back status more more" auto "tools tools tools tools corner" auto / auto auto minmax(0,1fr) auto var(--bar-hit)
+ }
+ #root .qc-direct .ConversationRoot__header:has(.qc-chat-tools>[aria-expanded=true]) .ConversationRoot__headerUtilities{justify-content:flex-end;flex-wrap:wrap;padding-block-start:4px}
+}
+@container qc-conversation (max-width:620px){
+ #root .qc-direct .ConversationRoot__header:has(.qc-chat-tools>[aria-expanded=false]) {
+  grid-template:"menu back title more" auto "menu back status more" auto / auto auto minmax(0,1fr) auto
+ }
+ #root .qc-direct .ConversationRoot__header:has(.qc-chat-tools>[aria-expanded=false]) :is(.ConversationRoot__headerUtilities,.ConversationRoot__headerCorner,.AgentPresetLabel__label){display:none}
+ #root .qc-direct .ConversationRoot__header:has(.qc-chat-tools>[aria-expanded=true]) .ConversationRoot__headerUtilities{justify-content:start}
+ #root .qc-direct .ConversationRoot__headerUtilities .qc-studio-modes{inset-inline-end:auto;inset-inline-start:-80px}
+ #root .qc-shell .qc-focus .qc-companion{padding:0}
+ #root .qc-direct :is(.qc-direct-model,.AgentPresetLabel__label){display:none}
+ #root .qc-direct .qc-meta .qc-direct-handle{flex-shrink:1;min-width:0}
+ #root .qc-direct .qc-meta .qc-signal{flex:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ #root .qc-shell[data-still=false] .qc-presence[data-active=true]:before{animation:qc-presence 2.4s ease-in-out infinite}
+ #root .qc-shell[data-still=false] .qc-studio-modes{animation:qc-modes .14s ease-out}
+ @keyframes qc-presence{50%{box-shadow:0 0 0 5px transparent}}
+ @keyframes qc-modes{from{opacity:0;transform:translateY(-4px)}}
+}
+@media(forced-colors:active){
+ #root .qc-shell button[aria-pressed=true],#root .qc-shell .qc-people{border:1px solid Highlight}
+}

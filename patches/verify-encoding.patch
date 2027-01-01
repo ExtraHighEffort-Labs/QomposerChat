@@ -1,0 +1,16 @@
+Index: index.ts
+===================================================================
+--- index.ts
++++ index.ts
+@@ -189,5 +189,10 @@
+    */
+   protected argv(spec: ShellExecSpec): string[] {
+-    return [this.program.executable, '-NoLogo', '-NoProfile', '-NonInteractive', '-Command', `${ENCODING_PREAMBLE}${spec.command}`]
++    // PowerShell 7 already defaults to UTF-8. Constrained Language denies
++    // the preamble's constructors even when the actual check can run.
++    const preamble = Reflect.get(spec, Symbol.for('orbit-code.verify'))
++      ? `if ($ExecutionContext.SessionState.LanguageMode -eq 'FullLanguage') { ${ENCODING_PREAMBLE} }; `
++      : ENCODING_PREAMBLE
++    return [this.program.executable, '-NoLogo', '-NoProfile', '-NonInteractive', '-Command', `${preamble}${spec.command}`]
+   }
+ 

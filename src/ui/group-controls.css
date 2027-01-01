@@ -1,0 +1,160 @@
+/* Recipient settings in the group composer. The row sits inside
+   .qc-group-controls and sizes itself from the group container. */
+#root .gc-row{display:flex;align-items:center;gap:4px;flex:1 1 0;min-width:0}
+#root .gc-none{min-width:0;font-size:12px;color:var(--qc-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#root .gc-row .gc-icon{width:15px;height:15px}
+#root .gc-row :is(.gc-icon-down,.gc-icon-next){width:12px;height:12px;color:var(--qc-muted)}
+
+#root .qc-studio .gc-row>.gc-control,#root .qc-studio .gc-row>button{
+ position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 1 auto;
+ width:auto;min-width:30px;min-height:var(--qc-hit,30px);margin:0;padding:0 8px;box-sizing:border-box;
+ border:1px solid var(--qc-line);border-radius:8px;background:var(--qc-canvas);color:var(--qc-secondary);
+ font:610 12px/1.3 var(--qc-font);letter-spacing:-.01em;white-space:nowrap;cursor:pointer
+}
+#root .qc-studio .gc-row .gc-control:is(:hover,[aria-expanded="true"]){background:var(--qc-canvas);border-color:var(--qc-strong);color:var(--qc-ink)}
+#root .qc-studio .gc-row .gc-control:is(:focus-visible,:has(select:focus-visible)){outline:2px solid var(--qc-focus);outline-offset:1px}
+#root .gc-control>svg,#root .gc-control>.gc-logo{flex:none}
+#root .gc-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#root .gc-recipient{max-width:150px}
+#root .gc-recipient small{font-size:11px;color:var(--qc-muted);font-variant-numeric:tabular-nums}
+#root .qc-studio .gc-recipient select{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;opacity:0;font-size:16px;cursor:pointer}
+#root .qc-studio .gc-recipient option{background:var(--qc-card);color:var(--qc-ink)}
+#root .qc-studio .gc-row .gc-access[data-open]{color:var(--qc-amber-ink)}
+
+/* The model takes the spare room and gives it up first. */
+#root .qc-studio .gc-row .gc-model{margin-inline-start:auto;flex-shrink:3}
+#root .gc-name{max-width:150px;color:var(--qc-ink)}
+#root .gc-effort{flex:none}
+#root .gc-badge{
+ flex:0 1 auto;min-width:0;max-width:84px;padding:0 5px;overflow:hidden;text-overflow:ellipsis;border-radius:5px;
+ background:var(--qc-chip);color:var(--qc-secondary);font-size:10.5px;line-height:17px;font-weight:600
+}
+#root .gc-logo{display:grid;place-items:center;flex:none;width:16px;height:16px;color:var(--gc-lab,var(--qc-muted))}
+#root .gc-logo svg{width:15px;height:15px}
+/* Lab marks can be black or deep blue. Lift them in the dark theme. */
+body[data-ds-dark-theme] #root .gc-logo{color:color-mix(in oklab,var(--gc-lab,var(--qc-muted)) 42%,white)}
+#root .gc-control[data-busy] .gc-logo{opacity:.45}
+#root .gc-control[data-problem]:after{
+ content:"";position:absolute;inset-block-start:-3px;inset-inline-end:-3px;width:8px;height:8px;border-radius:50%;
+ background:var(--qc-danger);box-shadow:0 0 0 2px var(--qc-card)
+}
+
+#root .qc-studio .gc-row .gc-usage{flex:none;padding-inline:6px;border-color:transparent;background:transparent;font-variant-numeric:tabular-nums}
+#root .gc-ring circle{stroke:color-mix(in srgb,var(--qc-muted) 32%,transparent)}
+#root .gc-ring circle+circle{stroke:var(--gc-level,var(--qc-accent))}
+#root :is(.gc-usage,.gc-bar)[data-level="warm"]{--gc-level:var(--qc-amber)}
+#root :is(.gc-usage,.gc-bar)[data-level="high"]{--gc-level:var(--qc-danger)}
+#root .gc-usage[data-level] .gc-percent{color:var(--gc-level)}
+
+/* Panels are in the top layer, so no ancestor clips them. */
+#root .gc-panel{
+ box-sizing:border-box;width:min(330px,calc(100vw - 16px));max-width:none;max-height:min(460px,calc(100dvh - 24px));
+ padding:10px;border:1px solid var(--qc-strong);border-radius:13px;background:var(--qc-card);color:var(--qc-ink);
+ box-shadow:var(--qc-shadow);font:510 12.5px/1.42 var(--qc-font);letter-spacing:-.008em;text-align:start;white-space:normal;
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:thin
+}
+#root .gc-panel:popover-open{display:flex;flex-direction:column;gap:8px}
+#root .gc-panel:focus{outline:0}
+#root .gc-panel>*{flex:none}
+@supports (position-area:block-start){
+ #root .gc-panel{
+  position:fixed;inset:auto;margin:6px 8px;position-area:block-start;position-try-fallbacks:flip-block;
+  position-try-order:most-height;max-height:min(460px,calc(100% - 12px))
+ }
+}
+/* Without anchors the panel becomes a sheet at the bottom of the window. */
+@supports not (position-area:block-start){
+ #root .gc-panel{position:fixed;inset:auto 8px max(8px,env(safe-area-inset-bottom));margin:0 auto}
+}
+#root .gc-panel h3{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0;padding:0 2px;font:680 13.5px/1.3 var(--qc-font);letter-spacing:-.02em}
+#root .gc-panel h3 span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:620;color:var(--qc-accent)}
+#root .gc-panel p{margin:0;padding:0 2px;text-wrap:pretty}
+#root .gc-panel .gc-note{font-size:12px;color:var(--qc-secondary);overflow-wrap:anywhere}
+#root .gc-panel .gc-problem{color:var(--qc-danger)}
+#root .gc-panel .gc-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#root .qc-studio .gc-panel button{font-family:var(--qc-font);color:var(--qc-ink)}
+#root .qc-studio .gc-panel :is(button,input):focus-visible{outline:2px solid var(--qc-focus);outline-offset:-2px}
+#root .qc-studio .gc-panel .gc-link{
+ justify-content:space-between;width:100%;min-height:var(--qc-hit,32px);padding:0 9px;border:1px solid var(--qc-line);
+ border-radius:8px;background:var(--qc-canvas);font-size:12.5px;font-weight:620;text-align:start;overflow-wrap:anywhere
+}
+#root .qc-studio .gc-panel .gc-link:enabled:hover{background:var(--qc-tint)}
+
+#root .gc-mode{display:flex;gap:9px;padding:9px;border-radius:9px;background:var(--qc-rail)}
+#root .gc-mode svg{flex:none;width:18px;height:18px;margin-block-start:1px;color:var(--qc-accent)}
+#root .gc-mode[data-open] svg{color:var(--qc-amber)}
+#root .gc-mode p{min-width:0;color:var(--qc-secondary)}
+#root .gc-mode strong{display:block;font-size:13px;font-weight:660;color:var(--qc-ink)}
+
+#root .gc-efforts{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:3px;border-radius:9px;background:var(--qc-rail)}
+#root .gc-efforts>span{padding-inline:6px 4px;font-size:11.5px;font-weight:620;color:var(--qc-secondary)}
+#root .qc-studio .gc-efforts button{flex:1 1 auto;min-width:0;min-height:var(--qc-hit,26px);padding:0 8px;border-radius:7px;font-size:12px;font-weight:610;color:var(--qc-secondary)}
+#root .qc-studio .gc-efforts button[aria-pressed="true"]{background:var(--qc-card);color:var(--qc-ink);box-shadow:0 0 0 1px var(--qc-strong)}
+
+#root .gc-panel>.gc-browse{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:min(150px,40dvh)}
+#root .gc-search{position:relative;display:block;flex:none}
+#root .gc-search svg{position:absolute;inset-block-start:50%;inset-inline-start:9px;translate:0 -50%;color:var(--qc-muted);pointer-events:none}
+#root .qc-studio .gc-search input{
+ display:block;width:100%;min-width:0;height:var(--qc-hit,32px);margin:0;padding:0 8px 0 30px;box-sizing:border-box;border:1px solid var(--qc-line);
+ border-radius:8px;background:var(--qc-canvas);color:var(--qc-ink);font:500 var(--qc-input,13px)/1.3 var(--qc-font)
+}
+#root .gc-search input::placeholder{color:var(--qc-muted);opacity:1}
+#root .gc-models{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#root .gc-route{display:block;padding:5px 6px 2px;font-size:11px;font-weight:620;color:var(--qc-muted);overflow-wrap:anywhere}
+#root .qc-studio .gc-panel .gc-option{
+ justify-content:flex-start;gap:8px;width:100%;min-height:var(--qc-hit,32px);padding:4px 7px;border-radius:7px;text-align:start
+}
+#root .gc-option .gc-logo{width:18px;height:18px}
+#root .gc-option .gc-logo svg{width:17px;height:17px}
+#root .gc-copy{flex:1;min-width:0}
+#root .gc-copy strong{display:block;font-size:12.5px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+#root .gc-copy small{display:block;font-size:11px;line-height:1.3;color:var(--qc-secondary);overflow-wrap:anywhere}
+#root .qc-studio .gc-panel .gc-option[aria-selected="true"]{background:var(--qc-tint)}
+#root .gc-option .gc-icon-check{color:var(--qc-accent)}
+#root .qc-studio .gc-panel button:enabled:not([aria-disabled],[aria-pressed="true"],[aria-selected="true"]):hover{background:var(--qc-tint)}
+#root .qc-studio .gc-panel button[aria-disabled]{cursor:default;background:none}
+#root .qc-studio .gc-panel .gc-option[aria-disabled][aria-selected="true"]{background:var(--qc-tint)}
+#root .qc-studio .gc-efforts button[aria-disabled][aria-pressed="true"]{background:var(--qc-card)}
+#root .gc-panel button[aria-disabled]:not([aria-selected="true"],[aria-pressed="true"]){opacity:.55}
+#root .gc-wait{flex:none;width:12px;height:12px;border:2px solid var(--qc-line);border-block-start-color:var(--qc-accent);border-radius:50%}
+
+#root .gc-panel .gc-reading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;color:var(--qc-secondary);font-variant-numeric:tabular-nums}
+#root .gc-reading strong{font-size:13px;font-weight:660;color:var(--qc-ink)}
+#root .gc-bar{height:6px;margin-inline:2px;overflow:hidden;border-radius:6px;background:var(--qc-chip)}
+#root .gc-bar i{display:block;height:100%;border-radius:inherit;background:var(--gc-level,var(--qc-accent))}
+#root .gc-figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 10px;margin:0;padding:8px 9px;border-radius:9px;background:var(--qc-rail)}
+#root .gc-figures dt{font-size:11px;line-height:1.35;color:var(--qc-secondary)}
+#root .gc-figures dd{margin:0;font-size:13px;font-weight:640;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#root .qc-studio .gc-panel .gc-retry{display:inline;min-width:0;min-height:0;padding:0 2px;font-weight:650;text-decoration:underline;text-underline-offset:2px}
+
+/* Names stay in each control's label and tooltip once the words are gone. */
+@container group (max-width:640px){
+ #root .gc-badge{display:none}
+}
+@container group (max-width:540px){
+ #root .gc-row>button:not(.gc-control) span:nth-child(n+2),#root .gc-access .gc-label,#root .gc-recipient .gc-label,#root .gc-control>.gc-icon-down{display:none}
+ #root .gc-name{max-width:112px}
+}
+@container group (max-width:440px){
+ #root .gc-row{gap:2px}
+ #root .gc-effort{display:none}
+ #root .qc-studio .gc-row .gc-control{padding-inline:6px}
+}
+@container group (max-width:390px){
+ #root .gc-name,#root .gc-usage .gc-percent,#root .gc-none{display:none}
+ #root .qc-studio .gc-row .gc-control{flex:0 1 var(--qc-hit,32px);padding-inline:2px;gap:2px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #root .gc-panel:popover-open{animation:gc-in .13s ease-out}
+ #root .gc-wait{animation:gc-turn .8s linear infinite}
+ @keyframes gc-in{from{opacity:0;transform:translateY(4px)}}
+ @keyframes gc-turn{to{rotate:1turn}}
+}
+@media(forced-colors:active){
+ #root .gc-panel,#root .qc-studio .gc-row .gc-control,#root .gc-bar{border:1px solid CanvasText}
+ #root .gc-bar i{background:Highlight;forced-color-adjust:none}
+ #root .gc-ring circle{stroke:GrayText}
+ #root .gc-ring circle+circle{stroke:Highlight}
+ #root .qc-studio .gc-panel :is([aria-selected="true"],[aria-pressed="true"]){outline:2px solid Highlight;outline-offset:-2px}
+ #root .gc-panel button[aria-disabled]{color:GrayText;opacity:1}
+}

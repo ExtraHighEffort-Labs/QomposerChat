@@ -1,0 +1,41 @@
+Index: adapter.ts
+===================================================================
+--- adapter.ts
++++ adapter.ts
+@@ -1,4 +1,6 @@
+ /** Direct Messages transport with one cancellable lifecycle per model request. */
+ 
++import { limitEscalation, recordAttempt, usageObserver } from '../../dsh-base/adaptive-transport.js'
++import { countAgentRequest } from '../../dsh-base/agent-budget.js'
+ import { attributionHeaders, LlmAdapter, LlmError } from '@deepseek-ai/dsh-llm'
+ import type { GenerateOptions, ImageAttachmentAccessResolver, PreparedAdapterCall, StreamChunk } from '@deepseek-ai/dsh-llm'
+@@ -145,4 +147,5 @@
+           ...options.purpose === undefined ? {} : { purpose: options.purpose },
+         }
++        limitEscalation(options, body, connection)
+         const extensions = await prepareRequestExtensions(
+           body as Readonly<Record<string, DeepSeekLlmApiJson>>, { ...requestIdentity, hostname: new URL(messagesURL).hostname },
+@@ -160,5 +163,5 @@
+             : [],
+         ]
+-        const response = await fetch(messagesURL, {
++        const init: RequestInit = {
+           method: 'POST', signal: live, body: extensions.payload, redirect: 'error',
+           headers: {
+@@ -173,5 +176,8 @@
+             ...requestIdentity.purpose === 'compaction' ? { 'x-deepseek-harness-compact': '1' } : {},
+           },
+-        })
++        }
++        countAgentRequest(options.sessionId)
++        recordAttempt(options, body, extensions.payload)
++        const response = await fetch(messagesURL, init)
+         const identity = responseIdentity(response.headers)
+         reading.identity = identity
+@@ -193,5 +199,5 @@
+         await extensions.accept()
+         if (response.body === null) throw new LlmError('DeepSeek Messages returned no response body', 'EMPTY_RESPONSE')
+-        yield* translate(parseSse(response.body, activity), options.model, identity)
++        yield* translate(parseSse(response.body, activity), options.model, identity, usageObserver(options))
+         return
+       }

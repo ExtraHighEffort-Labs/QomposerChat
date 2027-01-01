@@ -1,0 +1,354 @@
+/* The one-to-one transcript, with the code, diffs and decisions inside it.
+   Load after studio.css, whose compact desk rules have the same weight. */
+
+/* Native questions, approvals, plans, tool output, menus and diffs all read
+   these aliases. Mapping them here brings each one into the palette without
+   touching its markup, focus handling or keyboard behavior. */
+#root .ConversationRoot__root .ConversationRoot__body {
+  --chat-hover: color-mix(in srgb, var(--qc-ink) 6%, transparent);
+  --chat-added: color-mix(in srgb, var(--qc-accent) 72%, var(--qc-ink));
+  --chat-removed: color-mix(in srgb, var(--qc-danger) 78%, var(--qc-ink));
+  --chat-warn: color-mix(in srgb, var(--qc-amber) 60%, var(--qc-ink));
+  --orbit-page: var(--qc-canvas);
+  --orbit-ink: var(--qc-ink);
+  --orbit-secondary: var(--qc-secondary);
+  --orbit-line: var(--qc-line);
+  --orbit-tint: var(--qc-tint);
+  --dsw-alias-bg-base: var(--qc-canvas);
+  --dsw-alias-bg-layer-1: var(--qc-card);
+  --dsw-alias-bg-layer-2: var(--qc-card);
+  --dsw-alias-bg-layer-3: var(--qc-card);
+  --dsw-alias-bg-module-platform: var(--qc-chip);
+  --dsw-alias-label-primary: var(--qc-ink);
+  --dsw-alias-label-primary-dimmed: var(--qc-secondary);
+  --dsw-alias-label-secondary: var(--qc-secondary);
+  --dsw-alias-label-tertiary: var(--qc-secondary);
+  --dsw-alias-label-caption: var(--qc-secondary);
+  --dsw-alias-label-deep-diving: var(--qc-accent);
+  --dsw-alias-border-l1: var(--qc-line);
+  --dsw-alias-border-l2: var(--qc-line);
+  --dsw-alias-border-l2-darkmode-thin: var(--qc-line);
+  --dsw-alias-border-l3: var(--qc-strong);
+  --dsw-alias-border-l4: var(--qc-strong);
+  --dsw-alias-interactive-bg-hover: var(--chat-hover);
+  --dsw-alias-interactive-bg-active: color-mix(in srgb, var(--qc-ink) 10%, transparent);
+  --dsw-alias-interactive-bg-hover-solid: var(--qc-chip);
+  --dsw-alias-button-floating-fill: var(--qc-card);
+  --dsw-alias-button-floating-hover: var(--qc-chip);
+  --dsw-alias-button-primary-fill: var(--qc-action);
+  --dsw-alias-button-primary-hover: var(--qc-action-hover);
+  --dsw-alias-label-primary-foreground: var(--qc-on-action);
+  --dsw-alias-button-info-fill: var(--qc-accent);
+  --dsw-alias-brand-primary: var(--qc-accent);
+  --dsw-alias-link: var(--qc-accent);
+  --dsw-alias-state-business-primary: var(--qc-accent);
+  --dsw-alias-state-business-tertiary: var(--qc-tint);
+  --dsw-alias-state-success-primary: var(--qc-accent);
+  --dsw-alias-state-error-primary: var(--qc-danger);
+  --dsw-alias-state-warn-label: var(--chat-warn);
+  --dsw-alias-state-warn-primary: var(--chat-warn);
+  --dsw-alias-state-warn-secondary: color-mix(in srgb, var(--qc-amber) 46%, var(--qc-line));
+  --dsw-alias-state-warn-tertiary: color-mix(in srgb, var(--qc-amber) 12%, var(--qc-card));
+  --dsw-alias-card-fill: color-mix(in srgb, var(--qc-chip) 55%, var(--qc-card));
+  --dsw-alias-card-fill-hover: var(--qc-chip);
+  --dsw-alias-card-tile-fill: var(--qc-card);
+  --dsw-alias-markdown-code-block: var(--qc-card);
+  --dsw-alias-markdown-code-block-banner: color-mix(in srgb, var(--qc-chip) 62%, var(--qc-card));
+  --dsw-alias-markdown-inline-code: var(--qc-chip);
+  --dsw-alias-code-diff-added: color-mix(in srgb, var(--qc-accent) 10%, transparent);
+  --dsw-alias-code-diff-deleted: color-mix(in srgb, var(--qc-danger) 9%, transparent);
+  --dsw-alias-file-diff-added-bg: color-mix(in srgb, var(--qc-accent) 10%, var(--qc-card));
+  --dsw-alias-file-diff-added-gutter: color-mix(in srgb, var(--qc-accent) 16%, var(--qc-card));
+  --dsw-alias-file-diff-added-marker: var(--chat-added);
+  --dsw-alias-file-diff-deleted-bg: color-mix(in srgb, var(--qc-danger) 9%, var(--qc-card));
+  --dsw-alias-file-diff-deleted-gutter: color-mix(in srgb, var(--qc-danger) 15%, var(--qc-card));
+  --dsw-alias-file-diff-deleted-marker: var(--chat-removed);
+  --dsw-specific-bubble: var(--qc-user);
+  --dsw-specific-input-major: var(--qc-card);
+  --dsw-specific-menu: var(--qc-card);
+  --dsw-specific-sidebar-nav-item-active-accent: var(--qc-tint);
+  --dsw-menu-surface-fill: var(--qc-card);
+  --dsw-menu-backdrop-filter: none;
+  --dsw-shadow-lv2: var(--qc-shadow);
+  --dsw-radius-md: 10px;
+  --dsw-radius-lg: 14px;
+  --dsw-radius-xl: 18px;
+  /* The host resolves its composed fonts on body, so a family change needs
+     these restated. Each one still follows the reader's text and code size. */
+  --dsw-font-family: var(--qc-font);
+  --dsw-font-xs-13: 13px/20px var(--qc-font);
+  --dsw-font-markdown-code: calc(12px + var(--dsh-code-font-delta, 0px))/calc(19px + var(--dsh-code-font-delta, 0px)) var(--ds-font-family-code);
+  --dsw-font-markdown-code-block: calc(var(--dsh-code-font-size, 11px) + 1.5px)/calc(21px + var(--dsh-code-font-delta, 0px)) var(--ds-font-family-code);
+  --dsw-font-markdown-code-block-small: calc(var(--dsh-code-font-size, 11px) + 1px)/calc(18px + var(--dsh-code-font-delta, 0px)) var(--ds-font-family-code);
+  font-family: var(--qc-font);
+}
+
+/* The stream and the composer share their outside edges. Keep manual
+   column resizing and embedded chats independent of the workspace. */
+#root .qc-direct [data-conversation-content]:not([data-conversation-variant="embedded"]){
+  --dsh-chat-content-width-resolved:var(--dsh-chat-user-width,
+    clamp(480px,calc(var(--dsh-conversation-column-width) - 60px),var(--qc-lane)));
+  --dsh-composer-card-max-width:var(--dsh-chat-content-width);
+}
+#root .ConversationRoot__root .ConversationRoot__body .ChatView__column { padding-block: 9px 10px; }
+#root .ConversationRoot__root .ChatView__flowItem[data-chat-flow-kind="user"],
+#root .ConversationRoot__root .ChatView__column [data-submission-echo] { --dsh-chat-flow-gap: 14px; }
+#root .ConversationRoot__root .ChatView__flowItem[data-chat-group-part="response"],
+#root .ConversationRoot__root .ChatView__flowItem[data-chat-flow-kind="turn-process"] { --dsh-chat-flow-gap: 7px; }
+
+/* Compact the empty space around Copy and Share without collapsing their
+   hit areas or changing the reserved slots used by in-flight steering. */
+#root .ConversationRoot__root .ChatView__flowItem[data-chat-flow-kind="turn-tail"] { --dsh-chat-flow-gap: 2px; }
+#root .ConversationRoot__root .TurnTailNodeView__root { gap: 5px; }
+#root .ConversationRoot__root :is(.TurnTailNodeView__actions,.AssistantMarkdown__actions) { margin-top: 2px; }
+#root .ConversationRoot__root .AssistantMarkdown__body .MarkdownText__markdown:not(.MarkdownText__compact) > :is(p,ul,ol,blockquote):not(:first-child) {
+  margin-block-start: 6px;
+}
+
+/* The reader speaks from a warm card. The agent writes on the page itself. */
+#root .ConversationRoot__root .ConversationRoot__body .MessageItem__userStack { gap: 3px; }
+#root .ConversationRoot__root .ConversationRoot__body :is([data-message-bubble], .QuestionReplyView__bubble) {
+  padding: 6px 10px;
+  border: 1px solid var(--qc-line);
+  border-radius: 12px 12px 4px 12px;
+  background: var(--qc-user);
+  color: var(--qc-ink);
+  font-size: calc(var(--dsh-content-font-size, 14px) + 1px);
+  line-height: 1.55;
+  letter-spacing: -.006em;
+}
+#root .ConversationRoot__root .ConversationRoot__body .MessageItem__fileCard {
+  flex: 0 1 240px;
+  max-width: 100%;
+  min-height: 54px;
+}
+#root .ConversationRoot__root .ConversationRoot__body .ReferenceChip__chip {
+  /* The plain accent is too light on its own tint inside the reader's card. */
+  --dsw-alias-state-business-primary: var(--chat-added);
+  max-width: min(240px, 100%);
+  padding-inline: 5px;
+  border-radius: 6px;
+  background: var(--qc-tint);
+  font-weight: 620;
+}
+#root .ConversationRoot__root .ConversationRoot__body .ReferenceChip__invalid {
+  background: color-mix(in srgb, var(--qc-danger) 10%, transparent);
+  opacity: 1;
+}
+
+#root .ConversationRoot__root .AssistantMarkdown__body {
+  --dsh-assistant-block-gap: 6px;
+  --chat-size: calc(var(--dsh-content-font-size, 14px) + 1px);
+  --chat-step: var(--dsh-content-font-delta, 0px);
+  --dsw-font-markdown-base: 400 var(--chat-size)/1.5 var(--qc-font);
+  --dsw-font-markdown-base-strong: 660 var(--chat-size)/1.5 var(--qc-font);
+  --dsw-font-markdown-h1: 720 calc(25px + var(--chat-step))/1.26 var(--qc-font);
+  --dsw-font-markdown-h2: 710 calc(21px + var(--chat-step))/1.32 var(--qc-font);
+  --dsw-font-markdown-h3: 690 calc(18px + var(--chat-step))/1.4 var(--qc-font);
+  --dsw-font-markdown-h4: 690 var(--chat-size)/1.5 var(--qc-font);
+  --dsw-font-markdown-table: 400 calc(var(--dsh-content-font-size-secondary, 13px) + 1px)/1.55 var(--qc-font);
+  --dsw-font-markdown-table-head: 650 var(--dsh-content-font-size-secondary, 13px)/1.55 var(--qc-font);
+}
+#root .ConversationRoot__root .AssistantMarkdown__body .MarkdownText__markdown:not(.MarkdownText__compact) {
+  letter-spacing: -.004em;
+  :not(h1, h2, h3, h4) > strong { font-weight: 660; }
+  :is(h1, h2, h3) { margin: 13px 0 4px; letter-spacing: -.024em; text-wrap: balance; }
+  :is(h1, h2, h3, h4) strong { font-weight: inherit; }
+  h4 { margin: 10px 0 3px; letter-spacing: -.012em; }
+  li::marker { color: var(--qc-accent); font-weight: 620; font-variant-numeric: tabular-nums; }
+  li:not(:first-child) { margin-top: 2px; }
+  blockquote {
+    border-inline-start: 2px solid color-mix(in srgb, var(--qc-amber) 62%, var(--qc-line));
+    padding-inline-start: 10px;
+    color: var(--qc-secondary);
+  }
+  hr { height: 1px; margin: 12px 0; }
+  a:not([data-ref-chip]) {
+    text-decoration: underline 1px color-mix(in srgb, var(--qc-accent) 42%, transparent);
+    text-underline-offset: 3px;
+  }
+  :not(pre) > code { border: 1px solid var(--qc-line); border-radius: 6px; }
+  :is(th, td) { border-bottom-width: 1px; }
+  th { color: var(--qc-secondary); }
+}
+
+/* Progress reads as a small card that opens its steps. */
+#root .ConversationRoot__root .ConversationRoot__body .TurnProcessNodeView__root {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 30px;
+  height: auto;
+  padding: 2px 8px 2px 4px;
+  border: 1px solid var(--qc-line);
+  border-radius: 12px;
+  background: var(--qc-card);
+  color: var(--qc-secondary);
+  font-size: var(--dsh-content-font-size-secondary, 13px);
+  font-weight: 560;
+}
+#root .ConversationRoot__root .ConversationRoot__body .TurnProcessNodeView__root::before {
+  content: "";
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-inline-end: 6px;
+  background: var(--qc-icon) center / contain no-repeat;
+}
+#root .ConversationRoot__root .ConversationRoot__body .TurnProcessNodeView__root[aria-expanded="true"] {
+  border-color: var(--qc-strong);
+  color: var(--qc-ink);
+}
+#root .ConversationRoot__root .ChatView__running {
+  color: var(--qc-accent);
+  font-variant-numeric: tabular-nums;
+}
+#root .ChatView__runningContent::before {
+  content: "";
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Code, commands and diffs share one framed sheet. */
+#root .ConversationRoot__root .ChatView__column :is(.CodeBlock__block, .CodeCard__card, .TerminalBlock__block) {
+  border: 1px solid var(--qc-line);
+  border-radius: 14px;
+}
+/* Inner corners follow the frame, so a stuck banner never shows its edge. */
+#root .ConversationRoot__root .ChatView__column .CodeBlock__block {
+  --dsl-code-block-border-radius: 13px;
+  --dsl-code-block-banner-font: 600 11.5px/18px var(--qc-font);
+}
+#root .ConversationRoot__root .ChatView__column .TerminalBlock__block { --dsl-terminal-radius: 13px; }
+#root .ConversationRoot__root .ChatView__column .CodeBlock__banner {
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 3px 6px 3px 10px;
+  border-block-end: 1px solid var(--qc-line);
+  color: var(--qc-secondary);
+}
+#root .ConversationRoot__root .ChatView__column .CodeBlock__infostring { color: var(--qc-secondary); }
+#root .ConversationRoot__root .ChatView__column .CodeBlock__copyButton {
+  min-height: 26px;
+  padding: 3px 10px;
+  border: 1px solid var(--qc-line);
+  border-radius: 8px;
+  background: var(--qc-card);
+  color: var(--qc-secondary);
+}
+#root .ConversationRoot__root .ChatView__column :is(.CodeBlock__copyButton, .TerminalBlock__copyButton):focus-visible {
+  outline: 2px solid var(--qc-focus);
+  outline-offset: 1px;
+}
+/* Changed lines keep their sign and edge marker. The text itself stays easy to read. */
+#root .ConversationRoot__root .ChatView__column .DiffBlock__add { color: var(--chat-added); }
+#root .ConversationRoot__root .ChatView__column .DiffBlock__del { color: var(--chat-removed); }
+#root .ConversationRoot__root .ChatView__column .ChangedFiles__card {
+  border: 1px solid var(--qc-line);
+  border-radius: 14px;
+  background: var(--qc-card);
+}
+#root .ConversationRoot__root .ChatView__column .ChangedFiles__title { font-weight: 640; letter-spacing: -.012em; }
+#root .ConversationRoot__root .ChatView__column .ChangedFiles__stat { font-size: 11.5px; }
+#root .ConversationRoot__root .ChatView__column .ChangedFiles__path { font-size: 12.5px; }
+
+/* Decisions take the composer's place, so they share its sheet and edges.
+   Amber marks the two that are waiting on the reader. */
+#root .ConversationRoot__root :is([data-approval-key], .PlanReviewPanel__frame) {
+  padding-inline: var(--dsh-composer-side-clearance);
+}
+#root .ConversationRoot__root :is([data-approval-key] > div, .PlanReviewPanel__card, .QuestionComposer__card) {
+  border: 1px solid var(--qc-strong);
+  border-radius: 18px;
+  background: var(--qc-card);
+  color: var(--qc-ink);
+  font-family: var(--qc-font);
+  box-shadow: var(--qc-shadow);
+}
+#root .ConversationRoot__root :is([data-approval-key] > div, .PlanReviewPanel__card) {
+  max-width: var(--dsh-composer-card-max-width);
+  border-color: var(--dsw-alias-state-warn-secondary);
+}
+#root .ConversationRoot__root .PlanReviewPanel__strip { font-size: 13px; font-weight: 620; }
+#root .ConversationRoot__root .PlanReviewPanel__title { font-size: 16px; font-weight: 680; letter-spacing: -.018em; }
+#root .ConversationRoot__root .PlanReviewPanel__description { line-height: 1.55; }
+#root .ConversationRoot__root :is(.PlanReviewPanel__footer, .PlanReviewPanel__actions) { flex-wrap: wrap; }
+#root .ConversationRoot__root .PlanReviewPanel__actions { margin-inline-start: auto; justify-content: flex-end; }
+#root .ConversationRoot__root .QuestionComposer__card { padding-bottom: 10px; }
+#root .ConversationRoot__root .QuestionComposer__header { padding: 6px 8px 0 16px; }
+#root .ConversationRoot__root .QuestionComposer__questionTitle { margin-inline: 16px; }
+#root .ConversationRoot__root .QuestionComposer__options { padding-inline: 12px; gap: 6px; }
+#root .ConversationRoot__root .QuestionComposer__options [data-option-row] {
+  border-radius: 11px;
+  box-shadow: inset 0 0 0 1px var(--qc-line);
+}
+#root .ConversationRoot__root .QuestionComposer__optionRow:has([aria-checked="true"]) {
+  box-shadow: inset 0 0 0 2px var(--qc-accent);
+  background: var(--qc-tint);
+}
+#root .ConversationRoot__root .QuestionComposer__footer { padding-inline: 12px; }
+
+/* The context reading opens outside #root. Doubled classes outrank the host
+   whatever order its modules load in. */
+.ContextMeter__panel.ContextMeter__panel {
+  --dsw-specific-menu: var(--qc-card);
+  --dsw-menu-backdrop-filter: none;
+  --dsw-alias-label-primary: var(--qc-ink);
+  --dsw-alias-label-secondary: var(--qc-secondary);
+  --dsw-alias-label-tertiary: var(--qc-secondary);
+  --dsw-alias-border-l1: var(--qc-line);
+  --dsw-alias-border-l2: var(--qc-line);
+  --dsw-alias-interactive-bg-hover: var(--qc-chip);
+  padding: 14px;
+  border: 1px solid var(--qc-strong);
+  border-radius: 14px;
+  box-shadow: var(--qc-shadow);
+  font-family: var(--qc-font);
+}
+.ContextMeter__panel .ContextMeter__percent { font-weight: 680; }
+.ContextMeter__panel .ContextMeter__bar { height: 5px; }
+
+@media (hover: hover) {
+  #root .ConversationRoot__root .ConversationRoot__body .TurnProcessNodeView__root:hover:enabled {
+    border-color: var(--qc-strong);
+    background: var(--qc-chip);
+    color: var(--qc-ink);
+  }
+  #root .ConversationRoot__root .ChatView__column .CodeBlock__copyButton:hover {
+    border-color: var(--qc-strong);
+    background: var(--qc-chip);
+    color: var(--qc-ink);
+  }
+}
+
+/* Width follows the chat pane, even with a terminal or diff open. */
+@container (max-width: 560px) {
+  #root .ConversationRoot__root .ConversationRoot__body .ChatView__scroll {
+    padding-inline: calc(var(--dsh-composer-side-clearance) + 4px);
+  }
+  #root .ConversationRoot__root .ConversationRoot__body .ChatView__column { padding-block: 6px 8px; }
+  #root .ConversationRoot__root .ChatView__flowItem[data-chat-flow-kind="user"],
+  #root .ConversationRoot__root .ChatView__column [data-submission-echo] { --dsh-chat-flow-gap: 12px; }
+  #root .ConversationRoot__root .ConversationRoot__body .MessageItem__userStack { max-width: 90%; }
+  #root .ConversationRoot__root .ConversationRoot__body :is([data-message-bubble], .QuestionReplyView__bubble) { padding: 5px 9px; }
+  #root .ConversationRoot__root .AssistantMarkdown__body {
+    --dsw-font-markdown-h1: 720 calc(22px + var(--chat-step))/1.28 var(--qc-font);
+    --dsw-font-markdown-h2: 710 calc(19px + var(--chat-step))/1.34 var(--qc-font);
+  }
+  #root .ConversationRoot__root .ChatView__column .CodeBlock__block:not(.CodeBlock__diffFence) pre { padding-inline: 13px; }
+  #root .ConversationRoot__root :is([data-approval-key] > div, .PlanReviewPanel__card, .QuestionComposer__card) { border-radius: 16px; }
+  #root .ConversationRoot__root .QuestionComposer__options { padding-inline: 8px; }
+  #root .ConversationRoot__root .QuestionComposer__questionTitle { margin-inline: 12px; }
+  #root .ConversationRoot__root .QuestionComposer__header { padding-inline: 12px 4px; }
+}
+@media (pointer: coarse) {
+  #root .ConversationRoot__root .ChatView__column .CodeBlock__copyButton { min-height: 44px; min-width: 44px; }
+  #root .ConversationRoot__root :is([data-approval-key], .PlanReviewPanel__actions) button { min-height: 44px; }
+  #root .ConversationRoot__root .ConversationRoot__body .TurnProcessNodeView__root { min-height: 44px; }
+}
+@media (forced-colors: active) {
+  #root .ConversationRoot__root .QuestionComposer__optionRow:has([aria-checked="true"]) { outline: 2px solid Highlight; outline-offset: -2px; }
+  #root .ConversationRoot__root .ChatView__column :is(.DiffBlock__add, .DiffBlock__del) { border-inline-start: 3px solid CanvasText; }
+  .ContextMeter__panel.ContextMeter__panel { border-color: CanvasText; }
+}

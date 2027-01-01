@@ -1,0 +1,28 @@
+Index: serialize.ts
+===================================================================
+--- serialize.ts
++++ serialize.ts
+@@ -9,4 +9,6 @@
+ import { readReplay } from './replay.ts'
+ import type { WireBlock, WireInput, WireMessage, WireRequest } from './wire-types.ts'
++import { compactRepeatedReads } from './repeated-reads.ts'
++import { channel } from 'node:diagnostics_channel'
+ 
+ function unsupported(type: string): never {
+@@ -145,4 +147,7 @@
+   }
+   if (pending.size > 0) throw new LlmError('DeepSeek Messages history ends with unresolved tools', 'INVALID_REQUEST')
++  if (options.purpose === undefined && (options.model === 'deepseek-flash' || options.model === 'deepseek-v4-pro')) {
++    compactRepeatedReads(messages, (process.env.DSH_PRO_READS ?? 'on') === 'on')
++  }
+   const effort = options.reasoningEffort ?? (connection.defaults.reasoningEffort ?? (connection.defaults.thinking === 'disabled' ? 'off' : 'high'))
+   if (!['off', 'low', 'high', 'max'].includes(effort) || (connection.defaults.thinking === 'disabled' && effort !== 'off')) {
+@@ -150,4 +155,8 @@
+   }
+   const system = [options.system, historySystem].filter(Boolean).join('\n\n')
++  const probe = channel('orbit-code.request')
++  if (probe.hasSubscribers && options.purpose === undefined) {
++    probe.publish({ sessionId: options.sessionId, messages, tools: options.tools })
++  }
+   return {
+     model: options.model, stream: true, messages,

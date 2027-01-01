@@ -1,0 +1,111 @@
+#root dialog.oc-perf {
+  --perf-pad:clamp(14px,3vw,24px);
+  box-sizing:border-box;
+  margin:auto;
+  padding:0;
+  width:min(58rem,calc(100% - 24px));
+  max-width:none;
+  max-height:90dvh;
+  overflow:auto;
+  overscroll-behavior:contain;
+  color:var(--orbit-ink);
+  color-scheme:light;
+  font:400 13px/1.5 var(--dsw-font-family);
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+body[data-ds-dark-theme] #root dialog.oc-perf { color-scheme:dark; }
+.oc-perf::backdrop { overflow:hidden; overscroll-behavior:contain; }
+#root .oc-perf header {
+  display:flex;
+  align-items:center;
+  padding-inline:var(--perf-pad);
+}
+#root .oc-perf header h1 { margin:0 auto 0 0; }
+#root .oc-perf header form { margin:0; }
+#root .oc-perf header button[aria-disabled="true"] { opacity:.65; cursor:wait; }
+#root .oc-perf-body {
+  container-type:inline-size;
+  padding:16px var(--perf-pad) var(--perf-pad);
+  user-select:text;
+}
+#root .oc-perf h2 { margin:20px 0 8px; font-size:13.5px; font-weight:680; letter-spacing:-.015em; }
+#root .oc-perf :is(p,dt,small) { color:var(--orbit-secondary); }
+#root .oc-perf :is(p,dl,dd) { margin:0; }
+#root .oc-perf p + p { margin-block-start:8px; }
+#root .oc-perf small { display:block; font:400 12px/1.5 var(--dsw-font-family); }
+#root .oc-perf .oc-perf-highlights {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin-block:14px 10px;
+}
+#root .oc-perf-highlights > div {
+  padding:12px 14px;
+  border:1px solid var(--orbit-line);
+  border-radius:12px;
+  background:var(--orbit-page);
+}
+#root .oc-perf-highlights dd { font-size:25px; font-weight:690; line-height:1.3; letter-spacing:-.035em; }
+#root .oc-perf-highlights small { letter-spacing:normal; }
+#root .oc-perf-activity {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:1px;
+  overflow:clip;
+  border:1px solid var(--orbit-line);
+  border-radius:12px;
+  background:var(--orbit-line);
+}
+#root .oc-perf-activity > div { padding:9px 14px; background:var(--qc-card); }
+#root .oc-perf-activity dd { font-size:16px; font-weight:650; letter-spacing:-.02em; }
+#root .oc-perf-activity small { letter-spacing:normal; }
+#root .oc-perf .oc-perf-mix {
+  display:grid;
+  gap:6px;
+  margin-block-start:14px;
+}
+#root .oc-perf-mix :is(div,dd) { display:flex; flex-wrap:wrap; gap:4px 16px; }
+#root .oc-perf-mix dt { min-inline-size:8em; }
+#root .oc-perf-mix strong { margin-inline-start:3px; font-weight:600; }
+#root .oc-perf-history {
+  max-block-size:min(45dvh,24rem);
+  overflow:auto;
+  border:1px solid var(--orbit-line);
+  border-radius:12px;
+}
+#root .oc-perf-history:focus-visible { outline:2px solid var(--orbit-accent); outline-offset:2px; }
+#root .oc-perf-history table { width:100%; border-collapse:separate; border-spacing:0; }
+#root .oc-perf-history :is(th,td) { padding:8px 10px; text-align:start; white-space:nowrap; }
+#root .oc-perf-history th { font-weight:550; }
+#root .oc-perf-history thead {
+  position:sticky;
+  inset-block-start:0;
+  z-index:1;
+  font-size:12px;
+  color:var(--orbit-secondary);
+  background:var(--orbit-page);
+}
+#root .oc-perf-history tbody th { position:sticky; inset-inline-start:0; background:var(--orbit-surface); }
+#root .oc-perf-history tbody tr + tr > * { border-block-start:1px solid var(--orbit-line); }
+#root .oc-perf-history td span { display:none; }
+@container (max-width:48rem) {
+  #root .oc-perf-history thead { display:none; }
+  #root .oc-perf-history :is(table,tbody,tr,th) { display:block; }
+  #root .oc-perf-history tbody th { inset-block-start:0; background:var(--orbit-page); }
+  #root .oc-perf-history time small { display:inline; }
+  #root .oc-perf-history tbody tr td {
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    gap:4px;
+    border:none;
+    padding-block:4px;
+  }
+  #root .oc-perf-history td span { display:inline; color:var(--orbit-secondary); }
+}
+@container (max-width:36rem) {
+  #root .oc-perf .oc-perf-highlights { grid-template-columns:1fr; gap:8px; }
+  #root .oc-perf-highlights dd { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; font-size:20px; }
+  #root .oc-perf-activity { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}

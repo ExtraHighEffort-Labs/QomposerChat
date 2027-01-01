@@ -1,0 +1,99 @@
+#root dialog.oc-checks {
+  --checks-pad:clamp(1rem,4vw,1.5rem);
+  box-sizing:border-box;
+  margin:auto;
+  padding:0;
+  inline-size:min(35rem,calc(100% - 1.5rem));
+  max-inline-size:none;
+  max-block-size:90dvh;
+  overflow:auto;
+  overscroll-behavior:contain;
+  color:var(--orbit-ink);
+  color-scheme:light;
+  font:400 .875rem/1.5 var(--dsw-font-family);
+  overflow-wrap:anywhere;
+}
+body[data-ds-dark-theme] #root dialog.oc-checks { color-scheme:dark; }
+.oc-checks::backdrop {
+  overflow:hidden;
+  overscroll-behavior:contain;
+}
+#root .oc-checks :is(header,footer) {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.5rem;
+}
+#root .oc-checks header { padding-inline:var(--checks-pad); }
+#root .oc-checks header h1 { margin:0 auto 0 0; }
+#root .oc-checks :is(p,form,dl,dd) { margin:0; }
+#root .oc-checks header button[aria-disabled="true"] { opacity:.65; cursor:wait; }
+#root .oc-checks-body { padding:1rem var(--checks-pad) var(--checks-pad); user-select:text; }
+#root .oc-checks-body, #root .oc-checks-form {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:1rem;
+}
+#root .oc-checks :is(p,dt,label span) { color:var(--orbit-secondary); font-size:.8125rem; font-weight:400; }
+#root .oc-checks label { font-weight:560; }
+#root .oc-checks-options {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));
+  gap:1rem;
+}
+#root .oc-checks :is(select,textarea,input[type="number"]) {
+  display:block;
+  box-sizing:border-box;
+  inline-size:100%;
+  min-inline-size:0;
+  min-block-size:2.5rem;
+  margin-block-start:.375rem;
+  padding:.5rem .625rem;
+  border-radius:9px;
+  border:1px solid var(--orbit-input);
+  background:var(--orbit-page);
+  color:var(--orbit-ink);
+  font:inherit;
+}
+#root .oc-checks :is(code,textarea) { font-family:var(--ds-font-family-code,monospace); }
+#root .oc-checks textarea { resize:vertical; min-block-size:4rem; }
+#root .oc-checks code { color:var(--orbit-ink); white-space:pre-wrap; }
+#root .oc-checks .oc-checks-preview {
+  padding:.75rem 1rem;
+  border:1px solid var(--orbit-line);
+  border-radius:12px;
+  background:var(--orbit-page);
+}
+#root .oc-checks .oc-checks-preview dd { font-size:.8125rem; user-select:all; }
+#root .oc-checks .oc-checks-preview dt { font-weight:550; }
+#root .oc-checks dd + dt { margin-block-start:.625rem; }
+#root .oc-checks p.oc-checks-warning { color:var(--oc-warn); }
+#root .oc-checks .oc-checks-confirm {
+  display:flex;
+  gap:.625rem;
+  align-items:flex-start;
+  min-block-size:2rem;
+  padding-block-start:.625rem;
+  cursor:pointer;
+  font-weight:500;
+}
+#root .oc-checks input[type="checkbox"] {
+  flex:none;
+  inline-size:1.125rem;
+  block-size:1.125rem;
+  margin:.125rem 0 0;
+  accent-color:var(--orbit-accent);
+}
+#root .oc-checks footer { border-block-start:1px solid var(--orbit-line); padding-block-start:1rem; }
+#root .oc-checks footer p { margin-inline-end:auto; }
+#root .oc-checks button.oc-checks-save { background:var(--qc-action); color:var(--qc-on-action); padding:.55rem 1rem; }
+#root .oc-checks :is(input,textarea,select,button):focus-visible { outline:2px solid var(--orbit-accent); outline-offset:2px; }
+#root .oc-checks :is(textarea,input):user-invalid { border-color:var(--oc-bad); }
+#root .oc-checks [role="alert"] { color:var(--oc-bad); }
+@media (hover:hover) {
+  #root .oc-checks button.oc-checks-save:hover { background:var(--qc-action-hover); }
+}
+@media (pointer:coarse) {
+  #root .oc-checks :is(button,select,input[type="number"],.oc-checks-confirm) { min-block-size:48px; }
+  #root .oc-checks :is(select,textarea,input[type="number"]) { font-size:max(1rem,16px); }
+}

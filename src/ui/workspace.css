@@ -1,0 +1,222 @@
+/* Shared actions use the chat palette without changing embedded editors. */
+#root {
+  --oc-good: #107052;
+  --oc-warn: #935418;
+  --oc-bad: #ae4b3b;
+}
+body[data-ds-dark-theme] #root {
+  --oc-good: #9cddbf;
+  --oc-warn: #ffcf91;
+  --oc-bad: #fbaa91;
+}
+#root :is(.oc-agents,.oc-quick,.oc-palette,.oc-tools) button,
+#root button.oc-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 5px 9px;
+  background: transparent;
+  color: inherit;
+  font: 500 13px/1.4 var(--dsw-font-family);
+  border: 1px solid transparent;
+  border-radius: 9px;
+  text-align: start;
+  cursor: pointer;
+}
+#root :is(.oc-agents,.oc-quick,.oc-palette,.oc-tools) button:disabled {
+  opacity: .65;
+  cursor: default;
+}
+#root :is(.oc-agents,.oc-quick,.oc-palette,.oc-tools) button:focus-visible,
+#root button.oc-back:focus-visible,
+#root .oc-inspection summary:focus-visible {
+  outline: 2px solid var(--orbit-accent);
+  outline-offset: -2px;
+}
+#root :is(.oc-quick,.oc-agents,.oc-tools,.oc-palette) svg { flex: none; }
+.oc-sr { position:absolute; width:1px; height:1px; overflow:clip; clip-path:inset(50%); }
+#root .oc-main { display:flex; flex-direction:column; min-width:0; gap:4px; flex:1; }
+#root .oc-main :is(strong,small), #root .oc-project, #root .oc-options span:not(.oc-state) {
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+#root .oc-state {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:12px;
+  white-space:nowrap;
+  color:var(--orbit-secondary);
+}
+#root .oc-state i { width:7px; height:7px; border-radius:50%; background:currentColor; }
+#root .oc-state[data-state="running"] { color:var(--orbit-accent); }
+#root .oc-state[data-state="complete"], #root [data-test-outcome="passed"] { color:var(--oc-good); }
+#root .oc-state[data-state="failed"], #root [data-test-outcome="failed"] { color:var(--oc-bad); }
+#root .oc-state:is([data-state="approval"],[data-state="question"],[data-state="plan-review"]) { color:var(--oc-warn); }
+
+/* Header and project shortcuts */
+#root .oc-tools { display:flex; gap:3px; color:var(--orbit-secondary); }
+#root .oc-tools button { padding:5px; justify-content:center; min-width:32px; }
+#root .oc-project { color:var(--orbit-secondary); max-width:32%; font:500 13px/1.5 var(--dsw-font-family); margin-inline-end:8px; }
+#root .oc-project::after { content:"/"; opacity:.6; padding-inline-start:9px; }
+#root .oc-back { color:var(--orbit-accent); margin-block:6px; grid-column:2; width:fit-content; }
+#root .oc-quick { display:grid; gap:6px; flex:none; padding-block:4px 12px; color:var(--orbit-secondary); }
+#root .oc-quick .oc-switch { justify-content:flex-start; padding-inline:9px; width:100%; }
+#root .oc-quick kbd { margin-inline-start:auto; font:11px var(--ds-font-family-code); padding:3px 5px; border:1px solid var(--orbit-line); border-radius:6px; }
+#root .oc-quick[data-wide="false"] { padding:0 0 6px; }
+#root .oc-quick[data-wide="false"] .oc-switch { justify-content:center; width:44px; height:44px; }
+#root .WorkspaceBrowser__rail :is(.WorkspaceBrowser__search, .WorkspaceBrowser__searchButton, .WorkspaceBrowser__iconButton) { width:44px; height:44px; }
+#root .oc-links { display:flex; gap:6px; }
+#root .oc-links button { justify-content:center; flex:1; font-size:12px; padding:3px 5px; background:var(--orbit-page); border-color:var(--orbit-line); }
+#root .oc-links button[aria-expanded="true"] { color:var(--orbit-accent); background:var(--orbit-tint); }
+#root .oc-shortlist { max-height:210px; overflow:auto; }
+#root .oc-shortlist button { width:100%; }
+#root .oc-shortlist strong { font-weight:500; color:var(--orbit-ink); }
+#root .oc-shortlist small { font-size:11px; }
+#root .oc-attention { color:var(--oc-warn); justify-content:space-between; }
+
+@media (hover:hover) {
+  #root :is(.oc-quick,.oc-tools) button:hover { background:var(--orbit-soft); }
+  #root .oc-quick[data-wide="false"] .oc-switch:hover { background:#ffffff1c; }
+}
+@container (max-width:560px) {
+  #root .ConversationRoot__headerUtilities { gap:1px; margin-inline-start:4px; }
+  #root .ConversationRoot__headerCorner { margin-inline-start:2px; }
+  #root .oc-tools { gap:0; }
+  #root .oc-tools button { min-width:28px; padding:4px; }
+  #root .oc-project { font-size:11px; line-height:1.4; max-width:100%; }
+  #root .oc-project::after { content:none; }
+  #root .ConversationRoot__titleCluster { display:flex; flex-direction:column; align-items:flex-start; }
+  #root .ConversationRoot__crumbCurrent { font-size:13px; }
+}
+@media (pointer:coarse){
+  #root .oc-quick button { min-height:44px; }
+}
+@media (forced-colors:active) {
+  #root .oc-links button[aria-expanded=true] {
+    outline:2px solid Highlight;
+    outline-offset:-2px;
+  }
+}
+
+/* Keep permissions explicit when the native model picker contracts. */
+#root .ConversationRoot__root .PermissionSelect__triggerLabel { display:block; }
+#root .ConversationRoot__root .PermissionSelect__trigger { max-width:none; }
+#root .InputBar__row { --dsw-alias-label-caption:var(--orbit-secondary); }
+#root .ModelSelect__triggerCaption { color:var(--orbit-secondary); }
+#root .ConversationRoot__root .InputBar__dock { padding-block:5px; }
+#root .ContextMeter__trigger { min-height:28px; color:var(--orbit-secondary); }
+.orbit-readings { display:flex; gap:6px 12px; align-items:center; flex-wrap:wrap; margin-block-start:10px; }
+#root .oc-tools button { color:var(--orbit-secondary); }
+#root .oc-tools + * { margin-inline-start:0; }
+#root .ComposerAttachments__rail { padding-inline:14px; }
+#root .ComposerAttachments__rail :is(.AttachmentRail__item,.ComposerAttachments__imageItem) { height:48px; }
+#root .ComposerAttachments__rail .ComposerAttachments__imageItem { width:52px; }
+#root .ComposerAttachments__rail .ComposerAttachments__thumbnail { height:48px; width:52px; border-radius:12px; }
+#root .ComposerAttachments__rail .FileCard__card {
+  width:min(220px,64cqi);
+  height:48px;
+  padding:0 35px 0 10px;
+  gap:8px;
+  background:var(--orbit-page);
+  border-color:var(--orbit-line);
+  border-radius:13px;
+}
+#root .ComposerAttachments__rail .FileCard__card.FileCard__failed { border-color:var(--oc-bad); }
+#root .ComposerAttachments__rail .FileCard__icon { width:21px; height:21px; }
+#root .ComposerAttachments__rail .FileCard__name { font-size:13px; line-height:18px; }
+#root .ComposerAttachments__rail :is(.FileCard__remove,.ComposerAttachments__remove) {
+  opacity:1;
+  width:24px;
+  height:24px;
+  top:12px;
+  right:6px;
+  background:var(--orbit-soft);
+  color:var(--orbit-ink);
+}
+#root .ComposerAttachments__rail .ComposerAttachments__remove { top:1px; right:1px; }
+#root .ConversationRoot__root .TurnProcessNodeView__root {
+  min-height:36px;
+  border-radius:12px;
+  font-weight:500;
+}
+#root .oc-summary {
+  display:flex;
+  align-items:center;
+  gap:3px 12px;
+  flex-wrap:wrap;
+  text-align:start;
+  line-height:1.55;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.oc-duration { font-variant-numeric:tabular-nums; font-weight:400; }
+/* The turn button already owns the disclosure. Leave IDs visible if it cannot collapse. */
+#root .oc-checkpoints code {
+  display:inline-block;
+  max-width:100%;
+  margin-inline-start:.5em;
+  white-space:normal;
+  user-select:all;
+  cursor:text;
+}
+#root [data-turn-process][aria-expanded="false"]:enabled .oc-checkpoints code { display:none; }
+#root .oc-inspection { padding:4px 0; }
+#root .oc-inspection summary { color:var(--orbit-secondary); cursor:pointer; min-height:32px; line-height:32px; }
+#root .oc-inspection[open] { padding-left:12px; border-left:2px solid var(--orbit-line); }
+#root .ConversationRoot__root .ChatView__runningContent::before {
+  background:none;
+  width:12px;
+  height:12px;
+  border:2px solid color-mix(in srgb,currentColor 25%,transparent);
+  border-block-start-color:currentColor;
+  border-radius:100%;
+}
+#root .ChatView__runningContent { font-size:13px; font-weight:500; }
+#root .ChangedFiles__card { border-radius:16px; background:var(--orbit-surface); border-color:var(--orbit-line); }
+#root .ChangedFiles__row { min-height:36px; }
+#root .ChangedFiles__title { color:var(--orbit-ink); font-size:14px; }
+@keyframes orbit-work { to { transform:rotate(1turn); } }
+@media (prefers-reduced-motion:no-preference) {
+  #root .ChatView__runningContent::before { animation:orbit-work 1.45s linear infinite; }
+}
+@media (hover:hover) and (pointer:fine) {
+  #root .ConversationRoot__root [data-chat-flow-kind="user"] .MessageIconActions__actions,
+  #root .ConversationRoot__root [data-actions-reveal] .MessageIconActions__actions { opacity:0; }
+  #root .ConversationRoot__root [data-chat-flow-kind="user"]:is(:hover,:focus-within) .MessageIconActions__actions,
+  #root .ConversationRoot__root [data-actions-reveal]:is(:hover,:focus-within) .MessageIconActions__actions,
+  #root .ConversationRoot__root [data-actions-reveal] .MessageIconActions__actions:has([data-action-ongoing]),
+  #root .ConversationRoot__root [data-chat-group-part="response"]:hover + [data-chat-flow-kind="turn-tail"] .MessageIconActions__actions {
+    opacity:1;
+  }
+  #root .TurnProcessNodeView__root:hover:enabled { background:var(--orbit-soft); }
+}
+#root .SidebarRoot__newSession .SidebarRoot__newSessionShortcut { display:none; }
+#root .SidebarRoot__newSession .SidebarRoot__newSessionLabelMask { mask-image:none; }
+#root .oc-quick button.oc-attention { color:var(--oc-warn); }
+#root .oc-summary [data-test-outcome="unknown"] { color:var(--oc-warn); }
+#root .oc-summary [data-test-outcome]:not([data-test-outcome=""])::before {
+  content:"";
+  display:inline-block;
+  width:6px;
+  height:6px;
+  border-radius:100%;
+  margin-inline-end:6px;
+  vertical-align:2px;
+  background:currentColor;
+}
+#root .oc-quick .oc-main small { font-size:12px; }
+#root .oc-summary .oc-duration { opacity:.85; }
+@media(hover:hover) {
+  #root .SidebarRoot__newSession:hover .SidebarRoot__newSessionLabelMask { mask-image:none; }
+}
+@container (max-width:420px) {
+  #root .InputBar__row :is(.InputBar__tools,.InputBar__modes,.InputBar__trailing) { gap:4px; }
+  #root .InputBar__row .PermissionSelect__trigger { padding-inline:3px; }
+  #root .InputBar__row .PermissionSelect__triggerLabel { font-size:12px; }
+}
+@media (forced-colors:active) {
+  #root .ChatView__runningContent::before { border:2px solid GrayText; border-block-start-color:CanvasText; }
+}

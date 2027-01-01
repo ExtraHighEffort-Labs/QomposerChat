@@ -1,0 +1,165 @@
+Index: grep.ts
+===================================================================
+--- grep.ts
++++ grep.ts
+@@ -22,4 +22,5 @@
+ import { acceptedDirectCallValue } from './direct-call.ts'
+ import { createExecHostSearch } from './exec-host.ts'
++import { collectContext, formatWithContext, OMITTED_CONTEXT } from './context.ts'
+ 
+ /**
+@@ -59,4 +60,5 @@
+   path?: string
+   include?: string
++  context?: number
+ }
+ 
+@@ -64,4 +66,5 @@
+ interface GrepValue {
+   matches: GrepMatch[]
++  nearby?: GrepMatch[]
+   /** Diagnostics of a partial search; absent when every path was searched. */
+   incomplete?: string
+@@ -96,5 +99,8 @@
+  * @returns the accepted input with an empty `include` omitted.
+  */
+-export function parseGrepArgs(args: { pattern: string; path?: string; include?: string }): GrepInput {
++export function parseGrepArgs(args: GrepInput): GrepInput {
++  if (args.context !== undefined && (!Number.isInteger(args.context) || args.context < 0 || args.context > 8)) {
++    throw new ToolArgsError(['context must be an integer from 0 to 8'])
++  }
+   if (args.pattern.length === 0) throw new ToolArgsError(['pattern must be a non-empty string'])
+   if (args.path !== undefined && args.path.trim().length === 0) throw new ToolArgsError(['path must be a non-empty string when given'])
+@@ -105,4 +111,5 @@
+     ...args.path !== undefined ? { path: args.path } : {},
+     ...include !== undefined ? { include } : {},
++    ...args.context ? { context: args.context } : {},
+   }
+ }
+@@ -122,4 +129,5 @@
+   const parts = ['--json', `--regexp=${input.pattern}`]
+   if (input.include !== undefined) parts.push(`--glob=${input.include}`)
++  if (input.context) parts.push(`--context=${input.context}`)
+   if (input.path !== undefined) parts.push('--', input.path)
+   return parts
+@@ -135,6 +143,5 @@
+ 
+ /**
+- * Parse one `rg --json` NDJSON line into a match, `undefined` for the
+- * non-match record types (`begin`/`end`/`context`/`summary`). A line that is
++ * Parse a match or an explicitly requested context row. A line that is
+  * not JSON, or a `match` record missing its path / line number / line content,
+  * throws {@link SearchError} `SEARCH_FAILED`. A match whose line is not valid
+@@ -142,5 +149,5 @@
+  * preview rather than failing the whole search.
+  */
+-function parseRecord(line: string): GrepMatch | undefined {
++function parseRecord(line: string, nearby?: (row: GrepMatch) => void): GrepMatch | undefined {
+   let parsed: unknown
+   try {
+@@ -151,7 +158,5 @@
+   if (typeof parsed !== 'object' || parsed === null) throw malformedRecord('a record is not an object')
+   const record = parsed as { type?: unknown; data?: unknown }
+-  // Non-match record types (begin/end/context/summary — and any future type)
+-  // are transport framing, not results: skipped, not malformed.
+-  if (record.type !== 'match') return undefined
++  if (record.type !== 'match' && !(record.type === 'context' && nearby)) return undefined
+   if (typeof record.data !== 'object' || record.data === null) throw malformedRecord('a match record has no data')
+   const data = record.data as { path?: unknown; line_number?: unknown; lines?: unknown }
+@@ -161,25 +166,24 @@
+   if (typeof data.lines !== 'object' || data.lines === null) throw malformedRecord('a match record has no line content')
+   const lines = data.lines as { text?: unknown; bytes?: unknown }
+-  if (typeof lines.text === 'string') {
+-    return { path: pathText, lineNumber: data.line_number, line: lines.text.replace(/\r?\n$/, '') }
+-  }
+-  if (typeof lines.bytes === 'string') {
+-    return { path: pathText, lineNumber: data.line_number, line: '(line is not valid UTF-8)' }
+-  }
+-  throw malformedRecord('a match record has neither line text nor bytes')
++  if (typeof lines.text !== 'string' && typeof lines.bytes !== 'string') throw malformedRecord('a match record has neither line text nor bytes')
++  const row = { path: pathText, lineNumber: data.line_number,
++    line: typeof lines.text === 'string' ? lines.text.replace(/\r?\n$/, '') : '(line is not valid UTF-8)' }
++  if (record.type === 'match') return row
++  nearby?.(row)
++  return undefined
+ }
+ 
+ /**
+  * Parse complete `rg --json` stdout into flat matches, in output order (ripgrep
+- * emits one file's matches contiguously). Only `match` records are consumed.
++ * emits one file's matches contiguously). Context never contributes to match counts.
+  *
+  * @param stdout - the complete raw `rg --json` stdout.
+  * @returns the flat matches; empty for output with no match records.
+  */
+-export function parseGrepMatches(stdout: string): GrepMatch[] {
++export function parseGrepMatches(stdout: string, nearby?: (row: GrepMatch) => void): GrepMatch[] {
+   const matches: GrepMatch[] = []
+   for (const line of stdout.split('\n')) {
+     if (line.length === 0) continue
+-    const match = parseRecord(line)
++    const match = parseRecord(line, nearby)
+     if (match !== undefined) matches.push(match)
+   }
+@@ -288,5 +292,5 @@
+     guidance: {
+       order: 'TOOL_GREP',
+-      text: 'Use the grep tool — not shell grep or rg — to search file contents. Use read on a matched file when you need surrounding context.',
++      text: 'Search file contents with grep. For a focused lookup, request context in the same call. Batch independent searches and reads.',
+       retirement: 'The grep tool is no longer available. Its guidance no longer applies.',
+     },
+@@ -295,4 +299,5 @@
+     parameters: {
+       pattern: { type: 'string', required: true, description: 'Regular expression to search for (ripgrep syntax).' },
++      context: { type: 'integer', description: 'Lines before and after each match (0–8, default 0). Narrow large searches for context.' },
+       path: { type: 'string', description: 'File or directory to search. Defaults to the session workspace; a relative path resolves against it.' },
+       include: { type: 'string', description: 'One glob filter for which files to search (e.g. "*.ts", "*.{js,jsx}"). Not a list; negation is not supported.' },
+@@ -320,4 +325,13 @@
+             },
+           },
++          nearby: {
++            type: 'array', items: {
++              type: 'object', additionalProperties: false, properties: {
++                path: { type: 'string', required: true },
++                lineNumber: { type: 'integer', required: true },
++                line: { type: 'string', required: true },
++              },
++            },
++          },
+           incomplete: {
+             type: 'string',
+@@ -328,8 +342,8 @@
+         },
+       },
+-      render: (_args, value) => [{
++      render: (args, value) => [{
+         type: 'text',
+         text: withPartialDiagnostics(
+-          formatRetainedGrep(retainGrepMatches(value.matches, caps.maxMatches, caps.maxLineBytes)),
++          formatWithContext(args.context, retainGrepMatches(value.matches, caps.maxMatches, caps.maxLineBytes), value.nearby, formatRetainedGrep),
+           value.incomplete,
+         ),
+@@ -346,5 +360,6 @@
+ 
+       const all: GrepMatch[] = []
+-      for (const raw of parseGrepMatches(run.stdout)) {
++      const context = input.context ? collectContext(run.workdir, caps.maxLineBytes) : undefined
++      for (const raw of parseGrepMatches(run.stdout, context?.add)) {
+         const match: GrepMatch = {
+           path: toWorkdirRelative(raw.path, run.workdir),
+@@ -356,5 +371,6 @@
+       const outcome = classifySearchRun('grep', run, all.length)
+       if (outcome.error !== undefined) throw outcome.error
+-      return { matches: all, ...outcome.incomplete !== undefined ? { incomplete: outcome.incomplete } : {} }
++      const nearby = context?.rows()
++      return { matches: all, ...nearby ? { nearby } : {}, ...outcome.incomplete !== undefined ? { incomplete: outcome.incomplete } : {} }
+     },
+     presentCall: presentGrepCall,
+@@ -383,5 +399,6 @@
+         type: 'text',
+         text: withPartialDiagnostics(
+-          formatRetainedGrep(retainGrepMatches(matches, caps.maxMatches, caps.maxLineBytes), spillRef),
++          formatRetainedGrep(retainGrepMatches(matches, caps.maxMatches, caps.maxLineBytes), spillRef)
++            + ((exec.arguments as GrepInput).context ? OMITTED_CONTEXT : ''),
+           value.incomplete,
+         ),

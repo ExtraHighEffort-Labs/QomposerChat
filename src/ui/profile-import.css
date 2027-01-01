@@ -1,0 +1,87 @@
+#root .opr-dialog .opi-import,
+#root .opr-dialog .opi-import :is(form,.opi-field,.opi-definition) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  min-inline-size:0;
+  gap:1rem;
+  margin:0;
+  overflow-wrap:anywhere;
+}
+#root .opr-dialog .opi-import :is(p,h2,h3,fieldset,legend) {
+  min-inline-size:0;
+  margin:0;
+  padding:0;
+  border:0;
+}
+#root .opr-dialog .opi-import :is(legend,label,h3) { font-size:.875rem; font-weight:600; }
+#root .opr-dialog .opi-import :is(.opi-sources,.opi-actions) {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.5rem .75rem;
+}
+#root .opr-dialog .opi-import .opi-sources { margin-block:.375rem; }
+#root .opr-dialog .opi-import .opi-option {
+  display:flex;
+  align-items:center;
+  gap:.625rem;
+  min-block-size:2.5rem;
+  box-sizing:border-box;
+  cursor:pointer;
+  font-weight:500;
+}
+#root .opr-dialog .opi-sources .opi-option {
+  flex:1 1 10rem;
+  padding:.5rem .75rem;
+  border:1px solid var(--orbit-line);
+  border-radius:10px;
+}
+#root .opr-dialog .opi-sources .opi-option:has(:checked) {
+  background:var(--orbit-tint);
+  border-color:var(--orbit-accent);
+}
+#root .opr-dialog .opi-import .opi-option:has(:disabled) { cursor:default; color:var(--orbit-secondary); }
+#root .opr-dialog .opi-import .opi-option input {
+  flex:none;
+  margin:0;
+  inline-size:1.125rem;
+  block-size:1.125rem;
+  accent-color:var(--orbit-accent);
+}
+#root .opr-dialog .opi-import .opi-field { gap:.375rem; }
+#root .opr-dialog .opi-import select {
+  min-inline-size:0;
+  max-inline-size:100%;
+  min-block-size:2.5rem;
+  margin:0;
+}
+#root .opr-dialog .opi-import .opi-review {
+  border-block-start:1px solid var(--orbit-line);
+  padding-block-start:1rem;
+}
+#root .opr-dialog .opi-import .opi-definition {
+  gap:.25rem;
+  padding:.75rem 1rem;
+  border-radius:12px;
+  background:var(--orbit-page);
+}
+#root .opr-dialog .opi-definition > strong { margin-block-start:.5rem; }
+#root .opr-dialog .opi-definition :is(strong,h3) { color:var(--orbit-ink); }
+#root .opr-dialog .opi-import :is(.opi-instructions,code,bdi) {
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  user-select:text;
+}
+#root .opr-dialog .opi-import .opi-instructions { unicode-bidi:plaintext; }
+#root .opr-dialog .opi-import code { font:.8125rem/1.5 var(--ds-font-family-code,monospace); }
+#root .opr-dialog .opi-import .opi-hash code { user-select:all; }
+#root .opr-dialog .opi-import .opi-warning { color:var(--oc-warn); }
+#root .opr-dialog .opi-import .opi-actions p { flex:1 1 16rem; }
+#root .opr-dialog .opi-import :is(input,select,h2):focus-visible {
+  outline:2px solid var(--orbit-accent);
+  outline-offset:2px;
+}
+@media (pointer:coarse) {
+  #root .opr-dialog .opi-import :is(button,select,.opi-option) { min-block-size:48px; }
+  #root .opr-dialog .opi-import select { font-size:max(1rem,16px); }
+}

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "roles": [
+    {
+      "name": "Test coverage reviewer",
+      "instructions": "Compare the requested behavior with the existing tests. Cite the relevant files and list any missing cases in priority order.",
+      "preset": "research"
+    },
+    {
+      "name": "Documentation editor",
+      "instructions": "Update the assigned documentation to match the current implementation. Preserve unrelated examples and flag any behavior you could not verify.",
+      "preset": "edit"
+    }
+  ]
+}

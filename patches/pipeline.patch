@@ -1,0 +1,45 @@
+Index: pipeline.ts
+===================================================================
+--- pipeline.ts
++++ pipeline.ts
+@@ -8,5 +8,5 @@
+ import type { UserMessage } from '@deepseek-ai/dsh-session'
+ import type {} from '@deepseek-ai/dsh-user-approval'
+-import { assertNever, deepFreeze, snapshotJsonValue, type JsonValue } from '@deepseek-ai/dsh-util-values'
++import { assertNever, deepFreeze, snapshotJsonValue, snapshotResultJson, type JsonValue } from '@deepseek-ai/dsh-util-values'
+ import { HostUnsupportedError, TOOL_ABORTED, TOOL_ABORTED_BEFORE_DISPATCH, ToolCompositionError, ToolNotFoundError, ToolOutputError } from './contracts.ts'
+ import { APPROVAL_CANCELLED, APPROVAL_ERROR_NAME, APPROVAL_REJECTED, APPROVAL_UNAVAILABLE, type ApprovalErrorCode } from './error-codes.ts'
+@@ -634,6 +634,12 @@
+       })
+     }
++    // QomposerChat keeps local review metadata out of canonical tool values
++    // and model content. Only accepted, successful mutations contribute.
++    const orbit = !result.isError && ['edit', 'write', 'apply_patch'].includes(exec.name)
++      ? Reflect.get(decision, Symbol.for('orbit-code.review')) : undefined
+     return this.markCanonical(exec, {
+       ...result,
++      ...orbit && result.meta && typeof result.meta === 'object' && !Array.isArray(result.meta)
++        ? { meta: { ...result.meta, orbit } } : {},
+       ...decision.content !== undefined ? { content: decision.content } : {},
+       ...additionalContexts.length > 0 ? { additionalContexts } : {},
+@@ -729,5 +735,5 @@
+ function snapshotProjection<T>(toolName: string, projector: 'render' | 'presentationMeta', candidate: T): T {
+   try {
+-    const detached = snapshotJsonValue(candidate)
++    const detached = snapshotResultJson(candidate)
+     if (detached === undefined) {
+       throw new ToolOutputError(toolName, [`output.${projector} returned non-lossless JSON`])
+@@ -743,5 +749,5 @@
+ function snapshotToolValue(toolName: string, candidate: unknown): JsonValue {
+   try {
+-    const detached = snapshotJsonValue(candidate)
++    const detached = snapshotResultJson(candidate)
+     if (detached === undefined) throw new ToolOutputError(toolName, ['value is not lossless JSON'])
+     return detached as JsonValue
+@@ -762,5 +768,5 @@
+ /** Snapshot and freeze one durable tool-result projection or reject lossy data. */
+ function materializePresentation<T>(candidate: T): T {
+-  const detached = snapshotJsonValue(candidate)
++  const detached = snapshotResultJson(candidate)
+   if (detached === undefined) {
+     throw new TypeError('tool result must be losslessly JSON-serializable')

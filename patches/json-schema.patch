@@ -1,0 +1,21 @@
+Index: json-schema.ts
+===================================================================
+--- json-schema.ts
++++ json-schema.ts
+@@ -7,5 +7,6 @@
+ 
+ import { HarnessError } from '@deepseek-ai/dsh-llm'
+-import { assertNever, isJsonValue, type JsonValue } from '@deepseek-ai/dsh-util-values'
++import { isReadLinesSchema } from './read-schema.ts'
++import { assertNever, isJsonValue, isReadLines, type JsonValue } from '@deepseek-ai/dsh-util-values'
+ 
+ /** Scalar JSON values supported by `enum` and `const`. */
+@@ -582,4 +583,8 @@
+           if (!Array.isArray(frame.value)) {
+             finish([`"${diagnosticPath(frame.path)}" must be an array`])
++            break
++          }
++          if (isReadLines(frame.value) && isReadLinesSchema(frame.node)) {
++            finish([])
+             break
+           }

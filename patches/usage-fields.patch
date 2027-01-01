@@ -1,0 +1,39 @@
+Index: translate.ts
+===================================================================
+--- translate.ts
++++ translate.ts
+@@ -34,5 +34,5 @@
+ }
+ 
+-function updateUsage(usage: TokenUsage, raw: unknown): void {
++function updateUsage(usage: Partial<TokenUsage>, raw: unknown): void {
+   const fields = object(raw)
+   const keys = { input_tokens: 'inputTokens', output_tokens: 'outputTokens', cache_read_input_tokens: 'cacheReadTokens', cache_creation_input_tokens: 'cacheWriteTokens' } as const
+@@ -129,7 +129,8 @@
+ export async function* translate(
+   events: AsyncIterable<Record<string, unknown>>, model: string, identity: ResponseIdentity = {},
++  onUsage?: (reported: Partial<TokenUsage>) => void,
+ ): AsyncGenerator<StreamChunk> {
+   const blocks = new Map<number, Block>()
+-  const usage: TokenUsage = { inputTokens: 0, outputTokens: 0 }
++  const reported: Partial<TokenUsage> = {}
+   let started = false
+   let reason: FinishReason | undefined
+@@ -138,5 +139,5 @@
+     if (event.type === 'message_start') {
+       if (started) return malformed('duplicate message_start')
+-      updateUsage(usage, object(event.message).usage)
++      updateUsage(reported, object(event.message).usage)
+       started = true
+       continue
+@@ -173,6 +174,9 @@
+       if (delta.stop_reason === 'refusal') refused = refusal(delta.stop_details)
+       else if (delta.stop_reason != null) reason = stopReason(delta.stop_reason)
+-      if (event.usage !== undefined) updateUsage(usage, event.usage)
++      if (event.usage !== undefined) updateUsage(reported, event.usage)
+     } else {
++      // Preserve presence for local measurements before native zero defaults.
++      onUsage?.(reported)
++      const usage: TokenUsage = { inputTokens: 0, outputTokens: 0, ...reported }
+       usage.totalTokens = usage.inputTokens + usage.outputTokens + (usage.cacheReadTokens ?? 0) + (usage.cacheWriteTokens ?? 0)
+       if (refused !== undefined) {

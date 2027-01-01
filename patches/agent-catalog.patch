@@ -1,0 +1,15 @@
+Index: listing.ts
+===================================================================
+--- listing.ts
++++ listing.ts
+@@ -1,3 +1,4 @@
+ /** DeepSeek `GET /models` listing: one authenticated request and per-entry decoding. */
++import { countAgentRequest } from '../../dsh-base/agent-budget.js'
+ import { APP_IDENTITY, attributionHeaders, LlmError } from '@deepseek-ai/dsh-llm'
+ import type { LlmModelBadge, LlmModelBadgeTone, ModelModality } from '@deepseek-ai/dsh-llm'
+@@ -245,4 +246,5 @@
+   let text: string
+   try {
++    countAgentRequest()
+     response = await fetch(url, {
+       method: 'GET', redirect: 'error', signal,

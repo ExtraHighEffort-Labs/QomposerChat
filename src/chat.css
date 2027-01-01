@@ -1,0 +1,527 @@
+/* Module__class resolves against the pinned clients. The palette and legacy
+   aliases live in ui/editorial.css, the transcript in ui/editorial-chat.css. */
+#root { --qc-icon: url(orbit-icon); }
+
+/* The settings dialog lives beside #root. Leave editors, terminals and
+   unrelated overlays alone when theming the three native surfaces. */
+body [data-shortcut-modal="settings"],
+body .CustomServers__addDialog,
+#root :is([data-plugin-panel],[data-testid="task-manager-page"]) {
+  --dsw-font-family: "QC Figtree", system-ui, sans-serif;
+  --dsw-alias-bg-base: var(--studio-paper);
+  --dsw-alias-bg-layer-1: var(--studio-paper);
+  --dsw-alias-bg-layer-2: var(--studio-sheet);
+  --dsw-alias-bg-layer-3: var(--studio-sheet);
+  --dsw-alias-bg-module-platform: var(--studio-sheet);
+  --dsw-alias-label-primary: var(--studio-text);
+  --dsw-alias-label-secondary: var(--studio-dim);
+  --dsw-alias-label-tertiary: var(--studio-dim);
+  --dsw-alias-interactive-bg-hover: var(--studio-soft);
+  --dsw-alias-interactive-bg-active: var(--studio-soft);
+  --dsw-alias-border-l1: var(--studio-line);
+  --dsw-alias-border-l2: var(--studio-line);
+  --dsw-alias-border-l3: var(--studio-line);
+  --dsw-alias-card-fill: var(--studio-sheet);
+  --dsw-alias-card-fill-hover: var(--studio-soft);
+  --dsw-alias-card-tile-fill: var(--studio-sheet);
+  --dsw-alias-settings-card-fill: var(--studio-sheet);
+  --dsw-alias-settings-card-stroke: var(--studio-line);
+  --dsw-alias-brand-primary: var(--studio-accent);
+  --dsw-alias-button-primary-fill: var(--studio-text);
+  --dsw-alias-button-primary-hover: var(--studio-accent);
+  --dsw-alias-label-primary-foreground: var(--studio-sheet);
+  color: var(--studio-text);
+  background: var(--studio-paper);
+  font-family: var(--studio-font);
+  accent-color: var(--studio-accent);
+}
+body [data-shortcut-modal="settings"] nav button[aria-current],
+#root [data-testid="task-manager-page"] .TaskManagerPage__filterTabActive {
+  background: var(--studio-soft);
+  color: var(--studio-text);
+  font-weight: 670;
+}
+body [data-shortcut-modal="settings"] nav button { border-radius: 9px; }
+body [data-shortcut-modal="settings"] .SettingsRoot__options { background: var(--studio-sheet); }
+body [data-shortcut-modal="settings"] .SettingsRoot__navTitle,
+#root [data-plugin-panel] .PluginManagerPage__pageTitle,
+#root [data-testid="task-manager-page"] .TaskManagerPage__pageHeading h1 {
+  font-family: var(--studio-font);
+  font-weight: 710;
+  letter-spacing: -.035em;
+}
+#root [data-plugin-panel] .PluginManagerPage__card,
+#root [data-testid="task-manager-page"] .TaskManagerPage__list,
+body .qc-tool-settings button {
+  background: var(--studio-sheet);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--studio-line);
+}
+body :is([data-shortcut-modal="settings"],[data-plugin-panel],[data-testid="task-manager-page"]) [role=switch][aria-checked=true] {
+  background-color: var(--studio-switch);
+}
+body :is([data-shortcut-modal="settings"],[data-plugin-panel],[data-testid="task-manager-page"]) button:focus-visible {
+  outline: 2px solid var(--studio-accent);
+  outline-offset: -2px;
+}
+body .qc-tool-settings { display: grid; gap: 7px; padding: 18px; font: 580 14px/1.4 var(--studio-font); }
+body .qc-tool-settings h2 { font-size: 18px; margin: 0 0 7px; }
+body .qc-tool-settings button {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0 14px; min-height: 44px; font: inherit; color: inherit; border: none; cursor: pointer;
+}
+body .qc-tool-settings button:hover { background: var(--studio-soft); }
+
+#root [data-dsh-boot] {
+  --dsw-alias-brand-primary: var(--orbit-accent);
+  --dsw-alias-bg-base: var(--orbit-page);
+  --dsw-alias-label-primary: var(--orbit-ink);
+  --dsw-alias-label-tertiary: var(--orbit-secondary);
+}
+#root [data-dsh-boot] [class*="_wordmark_"] {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  letter-spacing: -.04em;
+}
+#root [data-dsh-boot] [class*="_wordmark_"]::before {
+  content: "";
+  inline-size: 1.8rem;
+  block-size: 1.8rem;
+  background: var(--qc-icon) center / contain no-repeat;
+}
+
+/* The preview, terminal and chat continue to share a single layout solver. */
+#root .AppFrame__sidebarCol { border-inline-end: 0; }
+#root .SidebarRoot__root {
+  background: var(--qc-sidebar);
+  --dsw-specific-sidebar-fill: var(--qc-sidebar);
+  --dsw-alias-label-primary: var(--orbit-ink);
+  --dsw-alias-label-secondary: var(--orbit-secondary);
+  --dsw-alias-interactive-bg-hover: var(--orbit-soft);
+  border-inline-end: 1px solid var(--orbit-line);
+}
+#root .SidebarRoot__newSession {
+  border-radius: 12px;
+  border: 0;
+  color: var(--qc-on-action);
+  background: var(--qc-action);
+}
+#root .SidebarRoot__newSessionShortcut { color: inherit; }
+#root .SidebarRoot__root.SidebarRoot__collapsed {
+  --dsw-alias-label-primary: #e7f2eb;
+  --dsw-alias-label-secondary: #abc1b7;
+  --dsw-alias-label-caption: #abc1b7;
+  --dsw-alias-interactive-bg-hover: #ffffff1c;
+  --dsw-alias-interactive-bg-hover-solid: #30483e;
+  --dsw-specific-sidebar-fill: #192521;
+  color: #d8e7df;
+  background: #192521;
+  padding: 14px 12px;
+  border: 0;
+}
+#root .SidebarRoot__collapsed .SidebarRoot__logoRow {
+  block-size: 44px;
+  margin-block-end: 16px;
+}
+#root .SidebarRoot__collapsed :is(.SidebarRoot__newSession, .SidebarRoot__panelRow,
+  .SidebarRoot__iconButton) {
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 14px;
+}
+#root .SidebarRoot__collapsed .SidebarRoot__railMark svg { width: 34px; height: 34px; }
+#root .SidebarRoot__collapsed .SidebarRoot__newSession {
+  background: #a6e3c6;
+  color: #14392f;
+}
+#root .SidebarRoot__collapsed .SidebarRoot__newSessionRow { margin-block-end: 18px; }
+#root .SidebarRoot__collapsed .SidebarRoot__panelList {
+  padding-block-start: 12px;
+  border-block-start: 1px solid #ffffff24;
+  gap: 4px;
+}
+#root .SidebarRoot__collapsed .SidebarRoot__panelEntryActive { background: #ffffff21; }
+#root .SidebarRoot__collapsed .SidebarRoot__settingsArea { justify-content: center; }
+#root .SidebarRoot__collapsed .SidebarRoot__regionArea button {
+  min-inline-size: 44px;
+  color: #d8e7df;
+}
+#root .SidebarRoot__collapsed .SidebarRoot__scrollRegion {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+#root .SidebarRoot__collapsed button:focus-visible {
+  outline: 2px solid #a6e3c6;
+  outline-offset: -2px;
+}
+
+/* A single reading column. Preserve a width the reader has dragged to. */
+#root .ConversationRoot__root {
+  --dsw-alias-bg-base: var(--qc-canvas);
+  --dsw-alias-state-business-primary: var(--qc-accent);
+  --dsw-alias-label-primary: var(--qc-ink);
+  background: var(--qc-canvas);
+  color: var(--qc-ink);
+}
+#root .ConversationRoot__body:not(.ConversationRoot__embeddedBody) {
+  --dsh-chat-content-width-resolved: var(--dsh-chat-user-width,
+    clamp(680px, calc(var(--dsh-conversation-column-width) * .63), 764px));
+}
+#root .ConversationRoot__header {
+  padding-inline: clamp(16px, 2.2vw, 36px);
+  padding-block-start: 14px;
+  border-color: var(--orbit-line);
+}
+#root .ConversationRoot__headerBlank { border: 0; }
+#root .orbit-name { flex-shrink: 0; }
+#root [data-sidebar-drawer] .orbit-name {
+  margin-inline-start: var(--dsh-frame-leading-clearance, 44px);
+}
+#root .AppFrame__frame:not([data-sidebar-collapsed]) .orbit-name { display: none; }
+#root .ConversationRoot__headerCorner { margin-inline-end: 0; }
+#root .ConversationRoot__crumbCurrent { font-size: 15px; font-weight: 600; }
+/* A quiet home with the same bottom composer used after the first message. */
+#root .ConversationRoot__root[data-phase="hero"] [data-conversation-scroll] {
+  justify-content: flex-start;
+}
+#root .ConversationRoot__root[data-phase="hero"] [data-composer-seat],
+#root .ConversationRoot__root .ConversationRoot__composerHero {
+  flex: 1 0 auto;
+}
+#root .ConversationRoot__root .ConversationRoot__composerHero {
+  padding-block-end: max(32px, 5dvh);
+  gap: 10px;
+}
+#root .orbit-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-block-start: auto;
+  padding: 20px 16px 0;
+  text-align: center;
+}
+#root .qc-hero-mark { flex: none; }
+#root .orbit-welcome h1 {
+  font: 660 clamp(1.75rem, 1.1rem + 1.8cqi, 2.4rem)/1.18 var(--qc-font);
+  color: var(--orbit-ink);
+  letter-spacing: -.036em;
+  text-wrap: balance;
+  margin: 16px 0 6px;
+}
+#root .orbit-embedded-title {
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+#root .orbit-welcome + .ConversationRoot__heroWorkspaceRow {
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 0 0 auto;
+  padding: 0 16px 24px;
+  gap: 6px;
+}
+#root .orbit-welcome + .ConversationRoot__heroWorkspaceRow .ConversationRoot__heroOptions {
+  margin: 0;
+  max-inline-size: 100%;
+}
+#root .orbit-welcome + .ConversationRoot__heroWorkspaceRow button {
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 10px;
+  color: var(--orbit-secondary);
+}
+#root .HeroShell__folder { color: var(--orbit-accent); }
+
+/* The composer. One elevated sheet with room to write above a single row of
+   equal-height controls. The native sticky seat still measures its full
+   height, including attachments, the context rail and pending interactions. */
+#root .ConversationRoot__root .InputBar__root {
+  --composer-hit: var(--qc-tools);
+  --composer-edge: color-mix(in srgb, var(--composer-ink) 12%, transparent);
+  /* Space kept beside the model for the context meter. Zero means the meter
+     sits on its own rail below the sheet. */
+  --composer-meter: 0px;
+  /* The native dock clears its copy of this width. Keep the rail aligned. */
+  --composer-rail: var(--dsh-composer-card-max-width);
+}
+#root .ConversationRoot__root .InputBar__card {
+  --orbit-page: var(--composer-soft);
+  --orbit-ink: var(--composer-ink);
+  --orbit-secondary: var(--composer-muted);
+  --orbit-soft: var(--composer-soft);
+  --dsw-alias-label-primary: var(--composer-ink);
+  --dsw-alias-label-secondary: var(--composer-muted);
+  --dsw-alias-label-tertiary: var(--composer-muted);
+  --dsw-alias-label-caption: var(--composer-muted);
+  --dsw-alias-interactive-bg-hover: var(--composer-soft);
+  --dsw-font-family: var(--qc-font);
+  border: 1px solid var(--composer-line);
+  color: var(--composer-ink);
+  background: var(--composer-sheet);
+  border-radius: 12px;
+  box-shadow: var(--composer-lift);
+  padding-block-start: 0;
+  gap: 0;
+  font-family: var(--qc-font);
+  font-size: max(16px, calc(var(--dsh-content-font-size, 14px) + 1px));
+  transition: border-color .14s ease, box-shadow .14s ease;
+}
+#root .ConversationRoot__root .InputBar__card:has([data-composer-input]:focus) {
+  border-color: var(--composer-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--composer-focus) 15%, transparent), var(--composer-lift);
+}
+#root .ConversationRoot__root .InputBar__cardWorkspaceTrigger { border-color: transparent; }
+#root .ConversationRoot__root .InputBar__cardWorkspaceTrigger::after { border-radius: inherit; }
+#root .ConversationRoot__root .InputBar__accessory { padding: 6px 10px 0; }
+#root .ConversationRoot__root .InputBar__input {
+  padding: 8px 10px 4px;
+  min-height: 40px;
+  letter-spacing: -.006em;
+}
+#root .ConversationRoot__root .InputBar__placeholder {
+  inset: 8px 10px auto;
+  color: var(--composer-muted);
+}
+#root .ConversationRoot__root .ComposerAttachments__rail {
+  margin-block: 6px 0;
+  padding-inline: 8px;
+}
+/* Removal stays visible on the tinted file card, not only on hover. */
+#root .ConversationRoot__root .ComposerAttachments__rail :is(.FileCard__remove, .ComposerAttachments__remove) {
+  border: 1px solid var(--composer-line);
+  color: var(--composer-ink);
+  background: var(--composer-sheet);
+}
+#root .ConversationRoot__root .ComposerAttachments__rail :is(.FileCard__remove, .ComposerAttachments__remove):focus-visible {
+  outline: 2px solid var(--composer-focus);
+  outline-offset: 1px;
+}
+#root .ConversationRoot__root .InputBar__row {
+  padding: 2px 6px 6px;
+  gap: 4px;
+}
+#root .ConversationRoot__root .InputBar__row :is(.InputBar__tools, .InputBar__modes, .InputBar__trailing, .InputBar__standardControls) { gap: 4px; }
+
+/* Every control shares one height, corner and hairline. Only sending is solid. */
+#root .ConversationRoot__root .InputBar__row :is(.InputBar__add, .PermissionSelect__trigger, .ModelSelect__trigger,
+  .PlanModeControl__chip, .AgentPresetComposerSeat__seat) {
+  box-sizing: border-box;
+  height: var(--composer-hit);
+  border: 1px solid var(--composer-edge);
+  border-radius: 10px;
+  color: var(--composer-muted);
+  background: color-mix(in srgb, var(--composer-soft) 45%, var(--composer-sheet));
+}
+#root .ConversationRoot__root .InputBar__row :is(.PermissionSelect__trigger, .ModelSelect__trigger, .PlanModeControl__chip,
+  .AgentPresetComposerSeat__seat) {
+  padding-inline: 9px 6px;
+  gap: 5px;
+  font: 580 13px/18px var(--qc-font);
+  letter-spacing: -.01em;
+}
+#root .ConversationRoot__root .InputBar__row :is(.InputBar__add, .ModelSelect__trigger) { color: var(--composer-ink); }
+#root .ConversationRoot__root .InputBar__row .PlanModeControl__chip {
+  padding-inline: 8px 9px;
+  border-color: color-mix(in srgb, var(--composer-focus) 34%, transparent);
+  color: color-mix(in srgb, var(--composer-focus) 78%, var(--composer-ink));
+  background: color-mix(in srgb, var(--composer-focus) 11%, var(--composer-sheet));
+}
+#root .ConversationRoot__root :is(.InputBar__add, .InputBar__primary) {
+  width: var(--composer-hit);
+  height: var(--composer-hit);
+  border-radius: 10px;
+}
+#root .ConversationRoot__root .InputBar__row .VoiceInput__trigger {
+  width: var(--composer-hit);
+  height: var(--composer-hit);
+  border-radius: 10px;
+}
+#root .ConversationRoot__root .InputBar__row :is(.InputBar__add, .PermissionSelect__trigger, .ModelSelect__trigger,
+  .AgentPresetComposerSeat__seat)[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--composer-ink) 26%, transparent);
+  color: var(--composer-ink);
+  background: var(--composer-soft);
+}
+#root .ConversationRoot__root .InputBar__primary {
+  background: var(--qc-action);
+  color: var(--qc-on-action);
+}
+#root .ConversationRoot__root .InputBar__primary:has(svg rect) {
+  --qc-action: var(--composer-stop);
+  --qc-on-action: var(--composer-on-stop);
+  --qc-action-hover: var(--composer-stop-hover);
+}
+#root .ConversationRoot__root .InputBar__primary:disabled:not([data-sending]) {
+  background: var(--composer-soft);
+  color: var(--composer-muted);
+  opacity: 1;
+}
+#root .ConversationRoot__root :is(.InputBar__row, .InputBar__dock) :is(button, summary):focus-visible {
+  outline: 2px solid var(--composer-focus);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* Context usage. Its native popover carries the detailed readings, so no
+   second usage control competes with it. */
+#root .ConversationRoot__root .InputBar__dock {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--composer-rail);
+  justify-content: flex-start;
+  align-items: flex-start;
+  padding: 1px 4px 0;
+}
+#root .InputBar__dock .ContextMeter__trigger {
+  min-height: 24px;
+  gap: 5px;
+  padding-inline: 7px;
+  border-radius: 10px;
+  font: 600 12px/20px var(--qc-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--composer-muted);
+}
+#root .InputBar__dock .ContextMeter__trigger::after { content: "context"; }
+#root .InputBar__dock .ContextMeter__track { stroke: color-mix(in srgb, var(--composer-ink) 18%, transparent); }
+#root .InputBar__dock .ContextMeter__fill { stroke: var(--composer-focus); }
+/* With enough width the meter joins the toolbar, beside the model. The row
+   reserves its slot, so the native overflow check still sees every control. */
+@supports (anchor-scope: --qc-composer-controls) {
+  @container (min-width: 561px) {
+    #root .ConversationRoot__root .InputBar__root:has(> .InputBar__dock .ContextMeter__trigger) {
+      --composer-meter: 66px;
+      anchor-scope: --qc-composer-controls;
+      position: relative;
+    }
+    #root .ConversationRoot__root .InputBar__dock:has(.ContextMeter__trigger) {
+      position: absolute;
+      position-anchor: --qc-composer-controls;
+      inset: anchor(start) auto auto calc(anchor(right) + 3px);
+      width: var(--composer-meter);
+      height: anchor-size(height);
+      min-height: 0;
+      padding: 0;
+      align-items: center;
+      justify-content: center;
+    }
+    #root .ConversationRoot__root .InputBar__dock .ContextMeter__trigger { min-height: var(--composer-hit); }
+    #root .ConversationRoot__root .InputBar__dock .ContextMeter__trigger::after { content: none; }
+    /* An empty rail would collapse when the first reading arrives. */
+    #root .ConversationRoot__root .InputBar__dock:empty { min-height: 0; padding: 0; }
+  }
+}
+#root .ConversationRoot__root .InputBar__standardControls {
+  anchor-name: --qc-composer-controls;
+  margin-inline-end: var(--composer-meter);
+}
+.ContextMeter__panel .orbit-readings {
+  border-block-start: 1px solid var(--dsw-alias-border-l2);
+  padding-block-start: 10px;
+}
+#root .orbit-usage {
+  font: 580 12px/20px var(--qc-font);
+  color: var(--composer-muted);
+  min-inline-size: 0;
+}
+#root .orbit-usage summary {
+  cursor: pointer;
+  width: fit-content;
+  min-block-size: 28px;
+  padding: 4px 9px;
+  border-radius: 9px;
+}
+#root .orbit-usage .orbit-readings {
+  gap: 4px 12px;
+  margin: 0;
+  padding: 2px 9px 4px;
+}
+#root .ConversationRoot__root .InputBar__root:not(.InputBar__hero) {
+  padding-block-end: max(var(--qc-inset), env(safe-area-inset-bottom));
+}
+#root .ConversationRoot__root[data-phase="active"] [data-composer-seat] {
+  padding-block-start: 5px;
+}
+@media (hover: hover) {
+  #root .SidebarRoot__newSession:hover,
+  #root .ConversationRoot__root .InputBar__primary:hover:enabled { background: var(--qc-action-hover); }
+  #root .SidebarRoot__collapsed .SidebarRoot__newSession:hover { background: #bfeeda; }
+  #root .ConversationRoot__root .InputBar__row :is(.InputBar__add, .PermissionSelect__trigger, .ModelSelect__trigger,
+    .AgentPresetComposerSeat__seat):hover:enabled {
+    border-color: color-mix(in srgb, var(--composer-ink) 22%, transparent);
+    color: var(--composer-ink);
+    background: var(--composer-soft);
+  }
+  #root .InputBar__dock .ContextMeter__trigger:hover { color: var(--composer-ink); background: var(--composer-soft); }
+  #root .orbit-usage summary:hover { background: var(--composer-soft); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #root .ConversationRoot__root .InputBar__primary { transition: background-color .12s ease, scale .12s ease; }
+  #root .ConversationRoot__root .InputBar__primary:active:enabled { scale: .95; }
+}
+
+/* Width follows the chat pane, even with a terminal or diff open. */
+#root .ConversationRoot__root { container-type: inline-size; }
+@container (max-width: 560px) {
+  #root .orbit-welcome h1 { font-size: clamp(1.5rem, 1rem + 2.8cqi, 2rem); }
+  #root .ConversationRoot__header { padding-inline: 12px; }
+  #root .ConversationRoot__root .InputBar__card { border-radius: 12px; }
+  #root .ConversationRoot__root .InputBar__input { padding: 7px 9px 3px; min-height: 37px; }
+  #root .ConversationRoot__root .InputBar__placeholder { inset: 7px 9px auto; }
+  #root .ConversationRoot__root .ComposerAttachments__rail { margin-block-start: 10px; padding-inline: 10px; }
+  #root .ConversationRoot__root .InputBar__row { padding: 1px 6px 6px; gap: 4px; }
+  #root .ConversationRoot__root .InputBar__dock { padding-inline: 5px; }
+  #root .ConversationRoot__root .InputBar__root:not(.InputBar__hero) {
+    padding-block-end: max(6px, env(safe-area-inset-bottom));
+  }
+  #root .ConversationRoot__body:not(.ConversationRoot__embeddedBody) {
+    --dsh-composer-side-clearance: 10px;
+  }
+  #root .ConversationRoot__root .ConversationRoot__composerHero {
+    padding-block-end: max(8px, env(safe-area-inset-bottom));
+  }
+}
+/* These query the native control row. Shed the effort caption, then spacing,
+   before the host falls back to its icon-only model control. */
+@container (max-width: 420px) {
+  #root .ConversationRoot__root .InputBar__row :is(.InputBar__tools, .InputBar__modes, .InputBar__trailing, .InputBar__standardControls) { gap: 3px; }
+  #root .ConversationRoot__root .InputBar__row :is(.PermissionSelect__trigger, .ModelSelect__trigger) { padding-inline: 6px 3px; gap: 3px; }
+}
+@container (max-width: 380px) {
+  #root .ConversationRoot__root .InputBar__row .ModelSelect__triggerCaption { display: none; }
+}
+@media (pointer: coarse) {
+  #root .ConversationRoot__root .InputBar__root { --composer-hit: 44px; }
+  /* Extend the touch area without covering the thumbnail or file name. */
+  #root .ConversationRoot__root .ComposerAttachments__rail :is(.FileCard__remove, .ComposerAttachments__remove)::after {
+    content: "";
+    position: absolute;
+    inset: -9px;
+  }
+  #root .InputBar__dock :is(.ContextMeter__trigger, .orbit-usage summary) { min-height: 44px; }
+  #root .orbit-usage summary { padding-block: 12px; }
+  #root .ConversationRoot__root .InputBar__row button,
+  #root .ConversationRoot__root .ConversationRoot__heroWorkspaceRow button,
+  #root .ConversationRoot__root .ConversationRoot__tab {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+@media (max-height: 540px) {
+  #root .ConversationRoot__root .InputBar__input { min-height: 40px; padding-block: 9px 3px; }
+  #root .ConversationRoot__root .InputBar__placeholder { inset-block-start: 9px; }
+  #root .qc-hero-mark { display: none; }
+  #root .orbit-welcome { padding-block-start: 0; }
+  #root .orbit-welcome h1 { font-size: 1.5rem; margin: 0; }
+  #root .orbit-welcome + .ConversationRoot__heroWorkspaceRow { padding-block-end: 4px; }
+  #root .ConversationRoot__root .ConversationRoot__composerHero { padding-block-end: 10px; }
+}
+@media (forced-colors: active) {
+  #root .ConversationRoot__tabActive { outline: 2px solid Highlight; }
+  #root .ConversationRoot__root .InputBar__card { border-color: CanvasText; }
+  #root .ConversationRoot__root .InputBar__card:focus-within { outline: 2px solid Highlight; }
+  #root .SidebarRoot__root { border-inline-end: 1px solid CanvasText; }
+  #root .ConversationRoot__root :is(.InputBar__primary, .InputBar__add),
+  #root .SidebarRoot__newSession { border: 1px solid ButtonText; }
+}

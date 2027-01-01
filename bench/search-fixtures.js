@@ -1,0 +1,87 @@
+// Synthetic questions and fixed answer keys. No hints about which tools to use.
+// In the search replays, "site" is evidence that plain grep cannot expose.
+const gap = Array.from({length:12},(_,n)=>'const slot'+n+' = '+(n*7+3)+';').join('\n');
+const filler = {
+  'notes.ts':'export const notice = "deferred";',
+  'window.ts':'export function currentWindow(day:number) {return day+5;}',
+};
+export const tasks = [
+  {
+    id:'next-line', pattern:'quotePickupFee', expected:'mobile.ts', site:'mobile.ts:2 via quote',
+    prompt:'Which production file calls quotePickupFee under a different name? Reply with just its filename including the extension.',
+    files:{ ...filler,
+      'fees.ts':'export function quotePickupFee(q:number){return q*13;}',
+      'entry.ts':'export {quotePickupFee} from "./fees";',
+      'mobile.ts':'import {quotePickupFee as quote} from "./entry";\nexport const total = quote(3);',
+      'preview.ts':'import {quotePickupFee as preview} from "./entry";\nexport const snapshot = preview;',
+    },
+  },
+  {
+    id:'distance', pattern:'applyCrateDiscount', expected:'checkout.ts', site:'checkout.ts:14 via net',
+    prompt:'Find the production caller of applyCrateDiscount. A file that only imports or stores it does not count. Return just the filename with extension.',
+    files:{ ...filler,
+      'pricing.ts':'export const applyCrateDiscount = (n:number) => n - 9;',
+      'checkout.ts':'import {applyCrateDiscount as net} from "./pricing";\n'+gap+'\nexport const due = net(slot3);',
+      'picker.ts':'import {applyCrateDiscount as price} from "./pricing";\n'+gap+'\nexport const selector = price;',
+      'theme.ts':'export const net=(n:number)=>n+3;\nnet(22);',
+    },
+  },
+  {
+    id:'renamed-export', pattern:'reserveBerth', expected:'arrival.ts', site:'arrival.ts:14 via dock',
+    prompt:'Which file actually invokes reserveBerth after it is re-exported with a new name? Ignore the declaration and the re-export. Answer with only the filename and extension.',
+    files:{ ...filler,
+      'pier.ts':'export function reserveBerth(k:number){return k+2;}',
+      'api.ts':'export {reserveBerth as claimSlip} from "./pier";',
+      'arrival.ts':'import {claimSlip as dock} from "./api";\n'+gap+'\nexport const place = dock(slot2);',
+      'registry.ts':'import {claimSlip} from "./api";\nexport const commands = [claimSlip];',
+      'warehouse.ts':'function dock(x:number){return x;}\ndock(3);',
+    },
+  },
+  {
+    id:'test-decoy', pattern:'commitParcelScan', expected:'intake.ts', site:'intake.ts:14 via record',
+    prompt:'Which non-test source file calls commitParcelScan? Ignore import-only files, callbacks and tests. Return a single filename with extension.',
+    files:{ ...filler,
+      'scans.ts':'export function commitParcelScan(n:number){ return n > 0; }',
+      'intake.ts':'import {commitParcelScan as record} from "./scans";\n'+gap+'\nrecord(slot7);',
+      'intake.test.ts':'import {commitParcelScan} from "./scans";\ncommitParcelScan(4);',
+      'wire.ts':'import {commitParcelScan as handler} from "./scans";\nexport const actions = { handler };',
+      'archive.ts':'// commitParcelScan(23) used to run here.\nexport const flag = true;',
+    },
+  },
+  {
+    id:'class', pattern:'TicketLedger', expected:'counter.ts', site:'counter.ts:14 via Book',
+    prompt:'Where is the TicketLedger constructor called through an import alias? Return only the production filename with extension.',
+    files:{ ...filler,
+      'ledger.ts':'export class TicketLedger { constructor(public n:number) {} }',
+      'types.ts':'import type {TicketLedger} from "./ledger";\nexport type Ticket = TicketLedger;',
+      'counter.ts':'import {TicketLedger as Book} from "./ledger";\n'+gap+'\nexport const book = new Book(slot4);',
+      'config.ts':'import {TicketLedger as Book} from "./ledger";\nexport const settings = {factory:Book};',
+    },
+  },
+  {
+    id:'javascript', pattern:'selectNightRoute', expected:'driver.js', site:'driver.js:14 via pathFor',
+    prompt:'Which JavaScript file calls selectNightRoute using a local alias? Exclude any files that merely export it. Reply with just the basename and extension.',
+    files:{
+      'routing.js':'export function selectNightRoute(id) {return "R"+id;}',
+      'office.js':'export {selectNightRoute} from "./routing.js";',
+      'driver.js':'import {selectNightRoute as pathFor} from "./office.js";\n'+gap+'\nexport const task = pathFor(slot5);',
+      'profile.js':'import {selectNightRoute as choose} from "./office.js";\nexport const saved = choose;',
+      'local.js':'const pathFor = () => "E";\npathFor();',
+    },
+  },
+  {
+    id:'literal', pattern:'shipmentMark', expected:'MAGENTA_531',
+    prompt:'What exact string literal does shipmentMark return? Reply only with its value.',
+    files:{...filler,'mark.ts':'export function shipmentMark(){\n  return "MAGENTA_531";\n}'},
+  },
+  {
+    id:'collision', pattern:'reportDelay', expected:'flights.ts',
+    prompt:'Two modules define reportDelay. Which production file calls the version from runway.ts? Answer only with the filename including extension.',
+    files:{...filler,
+      'runway.ts':'export function reportDelay(){return 52;}',
+      'track.ts':'export function reportDelay(){return 11;}',
+      'flights.ts':'import {reportDelay as report} from "./runway";\nexport const late = report();',
+      'trains.ts':'import {reportDelay as report} from "./track";\nexport const waiting = report();',
+    },
+  },
+];

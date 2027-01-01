@@ -1,0 +1,16 @@
+Index: index.ts
+===================================================================
+--- index.ts
++++ index.ts
+@@ -991,6 +991,11 @@
+       if (entity.accounts(sessionId)) return entity
+     }
+     return undefined
+   }
+ 
++  /** One synchronous pass in resolveBySession order. No result survives in the registry. */
++  resolveBySessions(ids: readonly SessionId[]): ReadonlyMap<SessionId, Workspace> {
++    return WorkspaceEntity.resolveAccounts(this.entities.values(), ids)
++  }
++
+   /** The workspaces, in registry order, whose default environment has `canonical` as its main directory. */

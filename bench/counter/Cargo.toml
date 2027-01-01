@@ -1,0 +1,11 @@
+[package]
+name = "count-dsh-input"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+deepseek-recipe = "=0.2.0"
+deepseek-recipe-encoding = "=0.2.0"
+serde_json = { version = "1", features = ["preserve_order"] }
+tokenizers = "0.23.2"

@@ -1,0 +1,16 @@
+Index: request-header.ts
+===================================================================
+--- request-header.ts
++++ request-header.ts
+@@ -25,4 +25,5 @@
+   return {
+     config: header.config,
++    ...Reflect.get(header, 'orbitEscalated') === true ? { orbitEscalated: true } : {},
+     ...adapterDefaults?.reasoningEffort === true || adapterDefaults?.maxTokens === true
+       ? { adapterDefaults }
+@@ -46,4 +47,5 @@
+   if (
+     !callConfigEquals(a.config, b.config)
++    || Reflect.get(a, 'orbitEscalated') !== Reflect.get(b, 'orbitEscalated')
+     || a.adapterDefaults?.reasoningEffort !== b.adapterDefaults?.reasoningEffort
+     || a.adapterDefaults?.maxTokens !== b.adapterDefaults?.maxTokens

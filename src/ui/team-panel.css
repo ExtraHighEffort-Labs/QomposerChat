@@ -1,0 +1,139 @@
+#root dialog.otp-dialog {
+  --otp-pad:clamp(14px,3vw,24px);
+  box-sizing:border-box;
+  margin:auto;
+  padding:0;
+  inline-size:min(58rem,100% - 24px);
+  max-inline-size:none;
+  max-block-size:92dvh;
+  overflow:auto;
+  color:var(--orbit-ink);
+  color-scheme:light;
+  font:400 .875rem/1.5 var(--dsw-font-family);
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+#root dialog.otp-dialog[open] { display:flex; flex-direction:column; }
+#root dialog.otp-dialog:modal { overscroll-behavior:contain; }
+body[data-ds-dark-theme] #root dialog.otp-dialog { color-scheme:dark; }
+.otp-dialog::backdrop {
+  overflow:hidden;
+  overscroll-behavior:contain;
+}
+#root .otp-dialog :is(.otp-bar,.otp-picker,.otp-line,.otp-actions,.otp-meta) {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px 10px;
+}
+#root .otp-dialog .otp-bar { padding-inline:var(--otp-pad); gap:5px; }
+#root .otp-bar h1 { margin:0 auto 0 0; }
+#root .otp-bar form { margin:0; }
+#root .otp-run button { border-color:var(--orbit-line); }
+#root .otp-dialog button.otp-primary { color:var(--qc-on-action); background:var(--qc-action); padding-inline:14px; }
+#root .otp-dialog button.otp-primary:focus-visible { outline-color:var(--qc-on-action); outline-offset:-4px; }
+#root .otp-dialog :is(.otp-error,button.otp-danger) { color:var(--oc-bad); }
+#root .otp-body {
+  container:otp / inline-size;
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:16px var(--otp-pad) var(--otp-pad);
+  scroll-padding-block:16px;
+  user-select:text;
+}
+#root .otp-dialog > .otp-error { margin:14px var(--otp-pad) 0; }
+#root .otp-body > :is(.otp-warning,.otp-picker) { margin:0 0 14px; }
+#root :is(.otp-empty,.otp-run) :is(p,h2,h3,ul,dl,dd) { margin:0; }
+#root :is(.otp-empty,.otp-run) h2 { font-size:1rem; font-weight:610; }
+#root .otp-run h3 { font-size:.9rem; font-weight:580; flex:1 1 8rem; }
+#root :is(.otp-run,.otp-empty) :is(p,dt,small) { color:var(--orbit-secondary); font-size:.8125rem; }
+#root .otp-run code { font: .8125rem/1.5 var(--ds-font-family-code); white-space:pre-wrap; user-select:all; }
+#root .otp-run > .otp-line { justify-content:space-between; margin-block-end:6px; }
+#root .otp-run > .otp-line h2 { font-size:1.125rem; }
+#root .otp-line .otp-status { color:var(--orbit-secondary); }
+#root .otp-line .otp-status[data-state="approved"] { color:var(--oc-good); }
+#root .otp-dialog .otp-warning,
+#root .otp-task:is([data-state="approval"],[data-state="blocked"]) .otp-status,
+#root .otp-line .otp-status[data-state="waiting"] { color:var(--oc-warn); }
+#root .otp-task[data-state="failed"] .otp-status, #root .otp-status[data-state="failed"] { color:var(--oc-bad); }
+#root .otp-task[data-state="running"] .otp-status, #root .otp-status[data-state="running"] { color:var(--orbit-accent); }
+#root .otp-run .otp-budget {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:1px;
+  margin-block-start:12px;
+  overflow:clip;
+  background:var(--orbit-line);
+  border:1px solid var(--orbit-line);
+  border-radius:12px;
+}
+#root .otp-budget > div { padding:10px 14px; background:var(--orbit-page); }
+#root .otp-budget dd { font-size:1.125rem; font-weight:680; letter-spacing:-.02em; }
+#root .otp-run progress { margin-block:10px 18px; }
+#root .otp-columns {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(15rem,32%);
+  gap:var(--otp-pad);
+  align-items:start;
+}
+#root .otp-run .otp-list { padding:0; list-style:none; }
+#root .otp-list .otp-task { display:flex; gap:12px; align-items:start; padding-block:12px; }
+#root .otp-task + .otp-task { border-block-start:1px solid var(--orbit-line); }
+#root .otp-task-info { flex:1 1 0; min-inline-size:0; }
+#root .otp-task-info > * + * { margin-block-start:4px; }
+#root .otp-task .otp-id { padding:1px 6px; border-radius:5px; color:var(--orbit-accent); background:var(--orbit-tint); }
+#root .otp-task .otp-meta { gap:2px 12px; margin-block-start:5px; }
+#root .otp-meta span:first-child { text-transform:capitalize; }
+#root .otp-task .otp-actions { flex-direction:column; align-items:stretch; }
+#root .otp-task button { justify-content:center; }
+#root .otp-run summary { cursor:pointer; color:var(--orbit-accent); font-weight:550; line-height:2.1; }
+#root .otp-run details ul { padding-inline-start:18px; }
+#root .otp-side { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+#root .otp-side > * { padding:12px 14px; border:1px solid var(--orbit-line); border-radius:12px; background:var(--orbit-page); }
+#root .otp-side section > * + * { margin-block-start:8px; }
+#root .otp-side .otp-repair { padding-block:8px; }
+#root .otp-side .otp-note { padding-block-end:8px; border-block-end:1px solid var(--orbit-line); }
+#root .otp-side .otp-note p { white-space:pre-wrap; color:var(--orbit-ink); }
+#root .otp-message { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
+#root .otp-message > label, #root .otp-picker label { font-weight:550; }
+#root .otp-message button { justify-self:start; margin-block:4px; }
+#root .otp-message textarea, #root .otp-picker select {
+  min-inline-size:0;
+  box-sizing:border-box;
+  padding:7px 9px;
+  color:var(--orbit-ink);
+  background:var(--orbit-surface);
+  border:1px solid var(--orbit-input);
+  border-radius:8px;
+  font:inherit;
+}
+#root .otp-picker select { flex:1 1 12rem; max-inline-size:100%; }
+#root .otp-message textarea { resize:vertical; inline-size:100%; }
+#root .otp-message textarea:user-invalid { border-color:var(--oc-bad); }
+#root .otp-consent { display:flex; align-items:start; gap:8px; }
+#root .otp-consent input { flex:none; width:17px; height:17px; accent-color:var(--orbit-accent); margin:2px 0 0; }
+#root .otp-consent label { cursor:pointer; font-size:.8125rem; }
+#root :is(.otp-message,.otp-picker,.otp-run) :is(textarea,select,input,summary):focus-visible {
+  outline:2px solid var(--orbit-accent);
+  outline-offset:2px;
+}
+@container otp (max-width:45rem) {
+  #root .otp-columns { grid-template-columns:minmax(0,1fr); }
+}
+@container otp (max-width:32rem) {
+  #root .otp-run .otp-budget { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #root .otp-list .otp-task { flex-direction:column; align-items:stretch; }
+  #root .otp-task .otp-actions { flex-direction:row; }
+  #root .otp-task .otp-task-info { flex:auto; }
+}
+@media (hover:hover) {
+  #root .otp-run button:enabled:hover { background:var(--orbit-soft); }
+  #root .otp-dialog button.otp-primary:enabled:hover { background:var(--qc-action-hover); }
+  #root .otp-run summary:hover { text-decoration:underline; }
+}
+@media (pointer:coarse) {
+  #root :is(.otp-run,.otp-picker) :is(select,summary,button,.otp-consent label) {
+    min-block-size:48px;
+  }
+  #root .otp-message textarea, #root .otp-picker select { font-size:max(1rem,1em); }
+}

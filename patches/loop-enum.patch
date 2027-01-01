@@ -1,0 +1,12 @@
+Index: index.ts
+===================================================================
+--- index.ts
++++ index.ts
+@@ -8,3 +8,6 @@
+ 
+-import { Context, FiberState, Service } from '@deepseek-ai/cordis'
++import { Context, Service } from '@deepseek-ai/cordis'
++// Cordis compiles this const enum away in the pinned npm package.
++const FiberState = { FAILED: 3, DISPOSED: 4, UNLOADING: 5 } as const
++type FiberState = number
+ import z from '@deepseek-ai/schemastery'

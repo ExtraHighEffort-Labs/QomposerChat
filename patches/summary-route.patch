@@ -1,0 +1,14 @@
+Index: answered-route.ts
+===================================================================
+--- answered-route.ts
++++ answered-route.ts
+@@ -22,4 +22,9 @@
+     if (event.type !== 'assistant/message') return state
+     const { provider, model } = event.data.message.source
++    // A temporary Pro response never authorizes a Pro summary. Remember
++    // Flash for inherited compaction even after a restart or a failed next
++    // request. The real message source remains intact for replay and usage.
++    if (model === 'deepseek-v4-pro' && Reflect.get(event.data, 'orbitEscalated') === true)
++      return { provider, model: 'deepseek-flash' }
+     return state?.provider === provider && state.model === model ? state : { provider, model }
+   },

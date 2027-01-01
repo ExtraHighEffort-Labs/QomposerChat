@@ -1,0 +1,50 @@
+{
+  "name": "qomposerchat",
+  "version": "0.1.1",
+  "license": "MIT",
+  "private": true,
+  "bin": {
+    "qomposerchat": "scripts/qomposerchat.js",
+    "orbit-code": "scripts/orbit-code.js"
+  },
+  "type": "module",
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "doctor": "node scripts/qomposerchat.js --doctor",
+    "bench:hygiene": "node bench/hygiene.js",
+    "bench:policy": "node bench/policy-latency.js",
+    "bench:edits": "node bench/edit-verify.js",
+    "bench:ptc": "node bench/ptc.js",
+    "bench:adaptive": "node bench/adaptive.js",
+    "bench:adaptive-runtime": "node bench/adaptive-runtime.js",
+    "prebench:hybrid": "node scripts/build.js",
+    "bench:hybrid": "node bench/retrieval.js",
+    "prebench:navigation": "node scripts/build.js",
+    "bench:navigation": "node bench/navigation.js",
+    "prebench:search": "node scripts/build.js",
+    "bench:search": "node bench/search.js",
+    "prebench:expressions": "node scripts/build.js",
+    "bench:expressions": "node bench/expressions.js",
+    "prebench:guidance": "node scripts/build.js",
+    "bench:guidance": "node bench/guidance.js",
+    "prebench:first": "node scripts/build.js",
+    "bench:first": "node bench/first.js",
+    "pretest": "node scripts/build.js",
+    "test": "node --test --test-concurrency=1",
+    "bench:setup": "node bench/setup.js",
+    "prebench": "node scripts/build.js",
+    "bench": "node bench/run.js"
+  },
+  "devDependencies": {
+    "diff": "9.0.0",
+    "esbuild": "0.28.2"
+  },
+  "dependencies": {
+    "@ast-grep/napi": "0.40.0",
+    "playwright-core": "1.64.1",
+    "typescript": "5.9.3"
+  }
+}

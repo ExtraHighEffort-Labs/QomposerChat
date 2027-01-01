@@ -1,0 +1,155 @@
+#root .oc-delegation dialog.opr-dialog {
+  --opr-pad:clamp(.875rem,3vi,1.375rem);
+  width:min(42rem,100% - 24px);
+  max-width:none;
+  max-height:92dvh;
+  padding:0;
+  font:400 .875rem/1.5 var(--dsw-font-family);
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+#root dialog.opr-dialog[open] { display:flex; flex-direction:column; }
+#root dialog.opr-dialog:modal { overscroll-behavior:contain; }
+.opr-dialog::backdrop { overflow:hidden; overscroll-behavior:contain; }
+#root .opr-dialog .opr-row { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
+#root .opr-dialog .opr-bar {
+  flex:none;
+  padding-inline:var(--opr-pad);
+  gap:5px;
+}
+#root .opr-dialog .opr-bar h1 { margin:0; margin-inline-end:auto; }
+#root .opr-dialog .opr-bar form { margin:0; }
+#root .opr-dialog .opr-bar h1:focus-visible { outline:2px solid var(--orbit-accent); outline-offset:2px; }
+#root .opr-dialog .opr-body {
+  container:opr / inline-size;
+  padding:1rem var(--opr-pad) var(--opr-pad);
+  overflow:auto;
+  overscroll-behavior:contain;
+  scroll-padding-block:1rem;
+  user-select:text;
+}
+#root .opr-dialog :is(.opr-message,.opr-notice) {
+  margin:0;
+  padding:.625rem var(--opr-pad);
+  background:var(--orbit-page);
+  font-size:.8125rem;
+}
+#root .opr-dialog .opr-notice { margin-block-end:.75rem; color:var(--orbit-ink); border-radius:10px; }
+#root .opr-dialog :is(.opr-message,.opr-danger) { color:var(--oc-bad); }
+#root .opr-dialog .opr-off { color:var(--oc-warn); }
+#root .opr-dialog button {
+  box-sizing:border-box;
+  justify-content:center;
+  border-color:var(--orbit-line);
+  white-space:normal;
+  max-inline-size:100%;
+}
+#root .opr-dialog button[aria-disabled="true"] { opacity:.65; cursor:default; }
+#root .opr-dialog .opr-toolbar p { flex:1 1 14rem; margin:0; font-size:.8125rem; }
+#root .opr-dialog .opr-presets {
+  box-sizing:border-box;
+  margin-block-start:.875rem;
+  padding:.375rem .875rem;
+  border-radius:12px;
+  background:var(--orbit-page);
+}
+#root .opr-dialog .opr-presets summary {
+  width:auto;
+  line-height:1.5;
+  min-height:0;
+  padding-block:.5rem;
+  font-weight:600;
+}
+#root .opr-dialog :is(.opr-presets summary,.opr-body > h2) span {
+  margin-inline-start:.375rem;
+  color:var(--orbit-secondary);
+  font-size:.8125rem;
+  font-weight:400;
+}
+#root .opr-dialog .opr-presets p { margin:0; font-size:.8125rem; }
+#root .opr-dialog .opr-presets ul { margin-block-start:.75rem; }
+#root .opr-dialog .opr-presets li {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.625rem;
+  padding-block:.75rem;
+  border-block-start:1px solid var(--orbit-line);
+}
+#root .opr-dialog .opr-presets li > div { flex:1 1 15rem; }
+#root .opr-dialog .opr-presets button { background:var(--orbit-surface); }
+#root .opr-dialog .opr-permissions { margin-block-start:.375rem; color:var(--orbit-secondary); font-size:.8125rem; }
+#root .opr-dialog .opr-permissions .opr-row { margin-block-start:.375rem; gap:.25rem .375rem; }
+#root .opr-dialog .opr-permissions code {
+  padding:.0625rem .375rem;
+  border-radius:5px;
+  color:var(--orbit-ink);
+  background:var(--orbit-soft);
+  font:.75rem/1.5 var(--ds-font-family-code,monospace);
+}
+#root .opr-dialog .opr-body > h2 { margin:1.125rem 0 .5rem; font-size:.9375rem; letter-spacing:normal; }
+#root .opr-dialog .opr-list { border:1px solid var(--orbit-line); border-radius:12px; overflow:clip; }
+#root .opr-dialog .opr-role + .opr-role { border-block-start:1px solid var(--orbit-line); }
+#root .opr-dialog button.opr-disclosure {
+  display:flex;
+  width:100%;
+  justify-content:space-between;
+  gap:.75rem;
+  padding:.625rem .875rem;
+  border-color:transparent;
+  border-radius:0;
+  color:var(--orbit-secondary);
+  font-weight:400;
+}
+#root .opr-dialog .opr-disclosure[aria-expanded="true"] { background:var(--orbit-page); color:var(--orbit-accent); }
+#root .opr-dialog .opr-disclosure[aria-expanded="true"] svg { transform:rotate(180deg); }
+#root .opr-dialog .opr-identity { display:grid; flex:1; min-inline-size:0; gap:.125rem; overflow-wrap:anywhere; }
+#root .opr-dialog .opr-identity strong { white-space:pre-wrap; font-size:.9375rem; color:var(--orbit-ink); }
+#root .opr-dialog .opr-identity span { font-size:.8125rem; color:var(--orbit-secondary); }
+#root .opr-dialog .opr-state {
+  color:var(--orbit-secondary);
+}
+#root .opr-dialog .opr-state::before { content:""; inline-size:.4rem; block-size:.4rem; border-radius:50%; background:currentColor; }
+#root .opr-dialog .opr-state[data-active="true"] { color:var(--oc-good); }
+#root .opr-dialog .opr-detail { padding:.875rem; }
+#root .opr-dialog .opr-detail h3 { margin:0; font-size:.875rem; }
+#root .opr-dialog .opr-instructions { white-space:pre-wrap; unicode-bidi:plaintext; color:var(--orbit-ink); margin-block-end:.75rem; }
+#root .opr-dialog .opr-detail .opr-off { margin-block-start:.75rem; font-size:.8125rem; }
+#root .opr-dialog .opr-actions { justify-content:flex-end; }
+#root .opr-dialog .opr-toggle { margin-inline-start:auto; }
+#root .opr-dialog :is(.opr-detail,.opr-remove) .opr-actions { margin-block-start:1rem; }
+#root .opr-dialog .opr-empty {
+  margin:0;
+  padding:1.25rem .875rem;
+  border:1px dashed var(--qc-strong);
+  border-radius:12px;
+  font-size:.8125rem;
+  text-align:center;
+}
+#root .opr-dialog .opr-remove p { margin:0; color:var(--orbit-ink); }
+#root .opr-dialog .opr-editor { margin:0; }
+#root .opr-dialog .opr-editor .opr-row:not(.opr-actions) { justify-content:space-between; }
+#root .opr-dialog .opr-editor :is(p,span) { margin:0; font-size:.8125rem; }
+#root .opr-dialog .opr-editor input[type="text"] {
+  box-sizing:border-box;
+  inline-size:100%;
+  margin-block-start:5px;
+  padding:8px 10px;
+  border:1px solid var(--orbit-input);
+  border-radius:9px;
+  background:var(--orbit-page);
+  color:var(--orbit-ink);
+  font:inherit;
+}
+#root .opr-dialog .opr-editor input[type="text"]:user-invalid { border-color:var(--oc-bad); }
+@container opr (max-width:27rem) {
+  #root .opr-dialog .opr-toolbar p { flex-basis:100%; }
+  #root .opr-dialog .opr-toolbar button { flex:auto; }
+  #root .opr-dialog button.opr-disclosure { gap:.5rem; padding-inline:.625rem; }
+  #root .opr-dialog .opr-detail { padding:.75rem .625rem; }
+  #root .opr-dialog .opr-detail .opr-actions button { flex:1 1 40%; margin:0; }
+}
+@media (pointer:coarse) {
+  #root .opr-dialog .opr-editor input[type="text"] { min-block-size:48px; font-size:max(1rem,16px); }
+  #root .opr-dialog .opr-presets summary { padding-block:.875rem; }
+}

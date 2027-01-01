@@ -1,0 +1,260 @@
+/* The native panel keeps its docking probe, motion and composer clearance.
+   Both surfaces share one set of tokens, with the older studio palette as a
+   fallback for pages that do not define the editorial one. */
+#root :is(.SessionPanel__panel,.gd-panel) {
+  --td-sheet:var(--qc-rail,var(--studio-sheet));
+  --td-card:var(--qc-card,var(--studio-paper));
+  --td-chip:var(--qc-chip,var(--studio-soft));
+  --td-line:var(--qc-line,var(--studio-line));
+  --td-strong:var(--qc-strong,var(--studio-line));
+  --td-text:var(--qc-ink,var(--studio-text));
+  --td-dim:var(--qc-secondary,var(--studio-dim));
+  --td-soft:var(--qc-tint,var(--studio-soft));
+  --td-accent:var(--qc-accent,var(--studio-accent));
+  --td-warn:var(--qc-amber,var(--oc-warn));
+  --td-bad:var(--qc-danger,var(--oc-bad));
+  --td-focus:var(--qc-focus,var(--studio-accent));
+  --td-font:var(--qc-font,var(--studio-font));
+  --td-mono:var(--qc-mono,var(--ds-font-family-code,monospace));
+  --td-lift:0 22px 54px -16px #0c1f1880;
+  color:var(--td-text);
+  font-family:var(--td-font);
+  letter-spacing:-.006em;
+}
+#root .SessionPanel__panel {
+  --dsw-alias-bg-layer-1:var(--td-sheet);
+  --dsw-alias-label-primary:var(--td-text);
+  --dsw-alias-label-secondary:var(--td-dim);
+  --dsw-alias-label-tertiary:var(--td-dim);
+  --dsw-alias-interactive-bg-hover:var(--td-soft);
+  --dsw-alias-interactive-bg-active:var(--td-soft);
+  --dsw-alias-border-l2:var(--td-line);
+  --dsw-alias-state-business-primary:var(--td-accent);
+  --dsw-font-family:var(--td-font);
+  --dsw-font-xs-13:540 13px/20px var(--td-font);
+  --dsw-font-xxs-12:600 12px/18px var(--td-font);
+  padding-block:0 5px;
+  border-radius:12px;
+  box-shadow:inset 0 0 0 1px var(--td-line),0 12px 32px -18px #19362e52;
+}
+#root .SessionPanel__panel[data-session-panel="docked"] { width:var(--panel-min-width); }
+#root .SessionPanel__panel[data-session-panel="overlay"] {
+  width:min(328px,calc(100% - 16px));
+  box-shadow:inset 0 0 0 1px var(--td-strong),var(--td-lift);
+}
+/* A pinned panel needs a 1080px window and an 800px conversation. Measure the
+   conversation itself, never the chat column the panel narrows, so docking
+   cannot undo its own measurement. */
+#root [data-conversation-content]:not([data-conversation-variant="embedded"]) {
+  --panel-clear:16px;
+  --panel-min-width:292px;
+  --td-center:var(--dsh-conversation-column-width);
+}
+#root [data-conversation-content]:not([data-conversation-variant="embedded"]) .SessionPanel__dockProbe { width:0; }
+@media (min-width:1080px) {
+  #root [data-conversation-content]:not([data-conversation-variant="embedded"]) .SessionPanel__dockProbe {
+    width:clamp(0px,calc((var(--td-center,0px) - 800px) * 10000 + 1px),1px);
+  }
+}
+@container studio (width < 1080px){
+  #root .qc-direct [data-conversation-content]:not([data-conversation-variant="embedded"]) .SessionPanel__dockProbe { width:0; }
+}
+/* Query the full workspace to avoid a resize loop when docking removes
+   width from the message column. Embedded chats keep their original probe. */
+@container studio (width >= 1080px){
+  #root .qc-direct [data-conversation-content]:not([data-conversation-variant="embedded"]) .SessionPanel__dockProbe{width:1px}
+}
+#root .qc-thread-track{display:flex;grid-column:3;grid-row:1;min-height:0;min-width:0}
+#root .qc-thread-track>.SessionPanel__panel[data-session-panel="docked"]{
+  position:relative;inset:auto;height:100%;width:var(--qc-details-width);max-height:none;
+  border:0;border-inline-start:1px solid var(--td-line);border-radius:0;
+  background:var(--td-sheet);box-shadow:none;scrollbar-width:thin;
+  padding:0 var(--qc-inset) max(6px,env(safe-area-inset-bottom))
+}
+#root .qc-shell[data-studio="expanded"] .qc-thread-track {display:none}
+/* A pin that is waiting for room leaves the chat centered. */
+#root [data-conversation-content]:not([data-conversation-variant="embedded"])[data-session-panel-reserve]:not(:has([data-session-panel="docked"])) {
+  --dsh-chat-end-reserve:0px;
+}
+/* The chat gives up width only while the panel is docked. Its saved width
+   returns as soon as the panel closes. */
+#root [data-conversation-content]:not([data-conversation-variant="embedded"])[data-session-panel-reserve]:has([data-session-panel="docked"]) {
+  --dsh-chat-content-width-resolved:min(
+    var(--dsh-chat-user-width,clamp(680px,calc(var(--dsh-conversation-column-width) * .63),764px)),
+    calc(var(--dsh-conversation-viewport-width) - var(--dsh-chat-end-reserve) - 33px));
+  --dsh-chat-bubble-max-width:max(70.2%,300px);
+}
+/* Group chat puts the same panel beside the conversation. */
+#root .gd-panel {
+  box-sizing:border-box;
+  flex:none;
+  width:var(--qc-details-width);
+  min-height:0;
+  padding:0 var(--qc-inset) max(6px,env(safe-area-inset-bottom));
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+  scrollbar-width:thin;
+  background:var(--td-sheet);
+  border-inline-start:1px solid var(--td-line);
+  font:540 13px/20px var(--td-font);
+}
+#root .gd-panel[data-mode="overlay"] {
+  position:absolute;
+  z-index:12;
+  inset-block:0;
+  inset-inline-end:0;
+  width:min(328px,100%);
+  border-inline-start-color:var(--td-strong);
+  box-shadow:var(--td-lift);
+}
+/* Header */
+#root .td-head { position:sticky; top:0; z-index:3; padding-block:2px; background:var(--td-sheet); }
+#root .SessionPanel__panel > .SessionPanel__section { padding-block:2px 3px; border-block-start:1px solid var(--td-line); }
+#root .SessionPanel__panel .SessionPanel__head { min-height:23px; }
+#root .SessionPanel__panel .SessionPanel__title, #root .gd-heading h3 {
+  color:var(--td-dim); font:700 10.5px/16px var(--td-font); letter-spacing:.055em; text-transform:uppercase;
+}
+#root .td-bar { display:flex; align-items:center; gap:2px; padding-inline-start:4px; min-height:calc(var(--qc-bar) - 5px); }
+#root .td-bar h2 { flex:1; margin:0; font:680 14px/1.3 var(--td-font); letter-spacing:-.02em; color:var(--td-text); }
+#root .td-head button {
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  min-width:26px; min-height:26px; padding:0 5px;
+  color:var(--td-dim); background:transparent; border:0; border-radius:9px;
+  font:620 12px/1 var(--td-font); cursor:pointer;
+}
+#root .td-head button:disabled { opacity:.5; cursor:default; }
+#root .td-pin[data-pinned="true"] { color:var(--td-accent); background:var(--td-soft); }
+#root .td-pin[data-pinned="true"] path { fill:currentColor; }
+#root .td-none { margin:8px 6px; color:var(--td-dim); font:500 13px/1.5 var(--td-font); }
+#root .td-menu {
+  position:fixed; inset:auto; margin:0; padding:5px;
+  box-sizing:border-box; width:min(264px,calc(100vw - 16px)); max-height:calc(100dvh - 16px); overflow:auto;
+  color:var(--td-text); background:var(--td-sheet);
+  border:1px solid var(--td-strong); border-radius:14px;
+  box-shadow:var(--td-lift);
+  font:540 13px/1.4 var(--td-font);
+}
+#root .td-menu strong { display:block; padding:0 6px 6px; font-weight:680; }
+#root .td-menu ul { margin:0; padding:0; list-style:none; }
+#root .td-menu label { display:flex; align-items:center; gap:7px; min-height:26px; padding:0 5px; border-radius:6px; cursor:pointer; }
+#root .td-menu input { flex:none; width:15px; height:15px; margin:0; accent-color:var(--td-accent); }
+#root .td-menu p { margin:7px 6px; font-size:12px; color:var(--td-dim); }
+#root :is(.td-head,.td-section,.td-actions,.gd-panel) button:focus-visible,
+#root .td-menu input:focus-visible { outline:2px solid var(--td-focus); outline-offset:-1px; }
+/* Rows */
+#root .td-section { margin:0; padding:0; list-style:none; }
+#root .td-actions { position:relative; z-index:1; display:flex; align-items:center; flex:none; gap:1px; }
+#root .td-actions button {
+  display:inline-flex; align-items:center; justify-content:center; flex:none;
+  width:26px; height:26px; padding:0; color:var(--td-dim);
+  background:transparent; border:0; border-radius:8px; cursor:pointer;
+}
+#root .td-actions button svg { width:15px; height:15px; }
+#root .td-actions .td-more { width:auto; padding-inline:6px; font:650 11px/1 var(--td-font); }
+#root .SessionPanel__panel [data-warn="true"] { color:var(--td-warn); }
+#root .td-folder { padding-inline-start:22px; }
+#root .td-folder small { color:var(--td-dim); font-size:12px; }
+#root .td-value {
+  flex:0 1 auto; min-width:0; max-width:62%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  color:var(--td-dim); font-size:12px; font-variant-numeric:tabular-nums; pointer-events:none;
+}
+#root .td-value[data-test-outcome="passed"] { color:var(--oc-good); }
+#root .td-value[data-test-outcome="failed"], #root .td-value[data-state="failed"] { color:var(--td-bad); }
+#root .td-value:is([data-state="approval"],[data-state="question"],[data-state="plan-review"]) { color:var(--td-warn); }
+#root .td-value:is([data-state="running"],[data-test-outcome="running"]) { color:var(--td-accent); }
+/* The existing review and test dialogs open from a whole row. */
+#root .td-launch > button:is(.oc-review-open,.oc-checks-open) {
+  display:flex; flex:1 0 auto; justify-content:flex-start; gap:6px;
+  min-height:28px; padding:0; color:inherit; background:none; border:0;
+  font:inherit; white-space:nowrap; cursor:pointer;
+}
+#root .td-launch > button::after { content:""; position:absolute; inset:0; border-radius:inherit; }
+#root .td-launch:has(> button:focus-visible) { outline:2px solid var(--td-accent); outline-offset:-2px; }
+#root .td-launch > button:focus-visible { outline:0; }
+/* Tasks, context and model */
+#root .td-meter-label { display:flex; justify-content:space-between; gap:10px; padding:1px 5px; font-size:12px; line-height:18px; color:var(--td-dim); font-variant-numeric:tabular-nums; }
+#root .td-meter-label strong { color:var(--td-text); font-weight:650; }
+#root .td-meter { height:5px; margin:2px 5px 5px; overflow:hidden; border-radius:9px; background:var(--td-soft); }
+#root .td-meter i { display:block; height:100%; border-radius:inherit; background:var(--td-accent); }
+#root .td-meter[data-level="warm"] i { background:var(--td-warn); }
+#root .td-meter[data-level="high"] i { background:var(--td-bad); }
+#root .td-context dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(54px,1fr)); gap:2px 4px; margin:0; padding:0 5px 1px; }
+#root .td-context dl div { min-width:0; }
+#root .td-context dt { color:var(--td-dim); font-size:11px; line-height:16px; }
+#root .td-context dd { margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:620; line-height:18px; font-variant-numeric:tabular-nums; }
+#root .td-todos { margin:0; padding:0 6px; list-style:none; }
+#root .td-todos li { display:flex; gap:9px; padding-block:3px; font-size:13px; line-height:19px; }
+#root .td-todos i { flex:none; box-sizing:border-box; width:12px; height:12px; margin:3px 2px 0; border:1.5px solid var(--td-dim); border-radius:50%; }
+#root .td-todos [data-status="in_progress"] i { border:3.5px solid var(--td-accent); }
+#root .td-todos [data-status="completed"] i { background:var(--td-accent); border-color:var(--td-accent); }
+#root .td-todos [data-status="completed"] { color:var(--td-dim); }
+#root .td-todos span { min-width:0; display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere; }
+#root .td-fold { min-height:28px; padding:0 6px; color:var(--td-dim); background:none; border:0; border-radius:8px; font:600 12px/1 var(--td-font); cursor:pointer; }
+/* Group rows */
+#root .gd-section { padding-block:2px 3px; border-block-start:1px solid var(--td-line); }
+#root .gd-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:22px; padding-inline:5px; }
+#root .gd-heading h3 { margin:0; }
+#root .gd-count {
+  min-width:18px; padding:0 6px; box-sizing:border-box; text-align:center; border-radius:99px;
+  color:var(--td-dim); background:var(--td-chip); font:650 11px/18px var(--td-font); font-variant-numeric:tabular-nums;
+}
+#root .gd-count[data-live="true"] { color:var(--td-accent); background:var(--td-soft); }
+#root .gd-rows { margin:0; padding:0; list-style:none; }
+#root .gd-row {
+  position:relative; display:flex; align-items:center; gap:6px; min-height:25px; box-sizing:border-box;
+  padding:2px 5px; border-radius:8px; color:var(--td-text);
+}
+#root .gd-row > [data-row-part="body"] {
+  display:flex; flex:1; align-items:flex-start; gap:6px; min-width:0; padding:0; margin:0;
+  color:inherit; background:none; border:0; font:inherit; letter-spacing:inherit; text-align:start;
+}
+#root .gd-row > button[data-row-part="body"] { cursor:pointer; }
+/* The whole row opens its chat. Its own buttons stay above that target. */
+#root .gd-row > button[data-row-part="body"]::after { content:""; position:absolute; inset:0; border-radius:inherit; }
+#root .gd-row > button[data-row-part="body"]:focus-visible { outline:0; }
+#root .gd-row:has(> button[data-row-part="body"]:focus-visible) { outline:2px solid var(--td-focus); outline-offset:-2px; }
+#root .gd-row [data-row-part="icon"] { display:inline-flex; align-items:center; flex:none; width:16px; height:20px; color:var(--td-dim); }
+#root .gd-row [data-row-part="lines"] { display:flex; flex-direction:column; min-width:0; }
+#root .gd-row :is([data-row-part="content"],[data-row-part="detail"]) { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#root .gd-row [data-row-part="detail"] { color:var(--td-dim); font-size:12px; line-height:17px; }
+#root .gd-panel [data-warn="true"] { color:var(--td-warn); }
+#root .gd-dot { flex:none; width:7px; height:7px; margin:6.5px 4.5px 0; border-radius:50%; background:var(--td-dim); opacity:.55; }
+#root .gd-dot[data-state="running"] { background:var(--td-accent); opacity:1; }
+#root .gd-dot:is([data-state="approval"],[data-state="question"],[data-state="plan-review"]) { background:var(--td-warn); opacity:1; }
+#root .gd-dot[data-state="failed"] { background:var(--td-bad); opacity:1; }
+#root .gd-note { margin:0; padding:1px 6px 0; color:var(--td-dim); font-size:12px; line-height:17px; }
+#root .gd-note[role="alert"] { color:var(--td-bad); }
+#root .gd-buttons { display:flex; flex-wrap:wrap; gap:4px; padding:2px 5px; }
+#root .gd-button {
+  position:relative; z-index:1; display:inline-flex; align-items:center; justify-content:center; flex:none; gap:5px;
+  min-height:28px; padding:0 10px; color:var(--td-text); background:var(--td-card); border:1px solid var(--td-line);
+  border-radius:8px; font:620 12px/1 var(--td-font); white-space:nowrap; cursor:pointer;
+}
+#root .gd-row .gd-button { min-height:24px; padding-inline:8px; }
+#root .gd-button[data-danger="true"] { color:var(--td-bad); border-color:currentColor; }
+#root .gd-button:disabled { opacity:.55; cursor:default; }
+#root .gd-panel .td-context dd { font-family:var(--td-font); }
+/* The job card is a portal, so it sits outside the app root. */
+.td-command { display:block; max-height:40dvh; overflow:auto; font:12px/1.45 var(--ds-font-family-code,monospace); white-space:pre-wrap; overflow-wrap:anywhere; }
+@media (hover:hover) {
+  #root .td-head button:enabled:hover, #root .td-actions button:enabled:hover, #root .td-fold:hover { color:var(--td-text); background:var(--td-soft); }
+  #root .td-menu label:hover, #root .td-launch:has(> button):hover, #root .gd-row:has(> button[data-row-part="body"]):hover { background:var(--td-soft); }
+  #root .gd-button:enabled:hover { border-color:var(--td-strong); background:var(--td-soft); }
+}
+@media (pointer:coarse) {
+  #root .td-head button { min-width:44px; min-height:44px; }
+  #root .td-menu label, #root .td-fold { min-height:44px; }
+  #root .td-actions button { width:40px; height:40px; }
+  #root .gd-row { min-height:44px; }
+  #root .gd-button, #root .gd-row .gd-button { min-height:44px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #root .gd-panel[data-mode="overlay"] { transition:opacity .16s,translate .16s cubic-bezier(.2,.8,.2,1); }
+  @starting-style { #root .gd-panel[data-mode="overlay"] { opacity:0; translate:14px 0; } }
+}
+@media (forced-colors:active) {
+  #root .SessionPanel__panel, #root .td-pin[data-pinned="true"] { border:1px solid CanvasText; }
+  #root .td-meter { border:1px solid CanvasText; }
+  #root .td-meter i, #root .td-todos [data-status="completed"] i, #root .gd-dot { background:Highlight; forced-color-adjust:none; }
+}

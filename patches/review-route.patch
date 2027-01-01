@@ -1,0 +1,26 @@
+Index: index.ts
+===================================================================
+--- index.ts
++++ index.ts
+@@ -8,4 +8,5 @@
+  * @module @deepseek-ai/dsh-experimental-auto-review
+  */
++import { inheritedPrimary } from '../../dsh-base/adaptive-transport.js'
+ 
+ declare module '@deepseek-ai/dsh-llm/types' {
+@@ -17,5 +18,7 @@
+ import type {} from '@deepseek-ai/dsh-tool-registry-ptc/types'
+ import type {} from '@deepseek-ai/dsh-working-directory'
+-import { Context, FiberState } from '@deepseek-ai/cordis'
++import { Context } from '@deepseek-ai/cordis'
++// Cordis inlines this const enum in the pinned distribution.
++const FiberState = { ACTIVE: 2 } as const
+ import { AuxiliaryModel, type AuxiliarySlot } from '@deepseek-ai/dsh-auxiliary-model'
+ import type { Agent } from '@deepseek-ai/dsh-agent'
+@@ -573,5 +576,5 @@
+   return deepFreeze({
+     provider: header.config.provider,
+-    model: header.config.model,
++    model: inheritedPrimary(header).model,
+     cwd,
+     history,

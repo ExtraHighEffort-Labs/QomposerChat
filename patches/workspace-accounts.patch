@@ -1,0 +1,27 @@
+Index: entity.ts
+===================================================================
+--- entity.ts
++++ entity.ts
+@@ -137,6 +137,22 @@
+   accounts(sessionId: SessionId): boolean {
+     return this.record.sessionIds.includes(sessionId)
+   }
+ 
++  // Match the same durable accounts as accounts(), including unindexed ids.
++  // Keep the raw records inside the entity and return only requested owners.
++  static resolveAccounts(entities: Iterable<WorkspaceEntity>, ids: readonly SessionId[]): ReadonlyMap<SessionId, Workspace> {
++    const remaining = new Set(ids)
++    const owners = new Map<SessionId, Workspace>()
++    for (const entity of entities) {
++      if (!remaining.size) break
++      for (const id of entity.record.sessionIds) {
++        if (!remaining.delete(id)) continue
++        owners.set(id, entity)
++        if (!remaining.size) break
++      }
++    }
++    return owners
++  }
++
+   /** Reads the registry's startup and attach-time header index without persistence I/O. */
+   getSessionHeaders(): readonly SessionHeader[] {

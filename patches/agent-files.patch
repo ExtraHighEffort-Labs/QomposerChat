@@ -1,0 +1,16 @@
+Index: files-api.ts
+===================================================================
+--- files-api.ts
++++ files-api.ts
+@@ -1,4 +1,5 @@
+ /** DeepSeek Files API transport. @module dsh-llm-deepseek/files-api */
+ 
++import { countAgentRequest } from '../../dsh-base/agent-budget.js'
+ import { attributionHeaders, LlmError } from '@deepseek-ai/dsh-llm'
+ import type { ImageMediaType } from '@deepseek-ai/dsh-attachment'
+@@ -153,4 +154,5 @@
+       headers.set('anthropic-version', '2023-06-01')
+       headers.set('anthropic-beta', MESSAGES_FILES_BETA)
++      countAgentRequest()
+       response = await this.fetchImpl(`${this.baseURL}${path}`, {
+         ...init,

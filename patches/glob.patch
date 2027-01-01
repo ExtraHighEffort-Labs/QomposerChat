@@ -1,0 +1,87 @@
+Index: glob.ts
+===================================================================
+--- glob.ts
++++ glob.ts
+@@ -11,5 +11,5 @@
+ 
+ import type { Context } from '@deepseek-ai/cordis'
+-import { sep } from 'node:path'
++import { isAbsolute, sep } from 'node:path'
+ import { ToolArgsError, defineTool } from '@deepseek-ai/dsh-tools'
+ import type { GenericCallView, SearchResultView, ToolResult } from '@deepseek-ai/dsh-tools'
+@@ -19,4 +19,5 @@
+ import { acceptedDirectCallValue } from './direct-call.ts'
+ import { createExecHostSearch } from './exec-host.ts'
++import { buildGlobExcludes, isGlobProEnabled, resolveGlobCaps } from './glob-filter.ts'
+ 
+ /**
+@@ -100,5 +101,5 @@
+  * @returns the complete ripgrep argument vector (excluding the binary itself).
+  */
+-export function buildGlobCommand(input: GlobInput): string[] {
++export function buildGlobCommand(input: GlobInput, options?: { excludeCommonDirs?: boolean; workdir?: string }): string[] {
+   const directories = input.pattern.split('/').slice(0, -1)
+   const pruning: string[] = []
+@@ -118,4 +119,5 @@
+     '--no-ignore',
+     '--hidden',
++    ...(options?.excludeCommonDirs ?? isGlobProEnabled()) ? buildGlobExcludes(input, options?.workdir) : [],
+     // Two negated globs per VCS name: the bare form prunes the directory
+     // during traversal; the /** form still excludes the contents when the
+@@ -319,6 +321,9 @@
+  */
+ export function applyGlobTool(ctx: Context, caps: GlobToolCaps): void {
++  const proGlob = isGlobProEnabled()
++  const effectiveCaps = resolveGlobCaps(caps, proGlob)
+   const searchExecHost = createExecHostSearch(ctx)
+-  const overCapDescription = caps.sampleOverCapGlobResults ? 'is sampled across top-level entries' : 'keeps the first paths'
++  const overCapDescription = effectiveCaps.sampleOverCapGlobResults ? 'is sampled across top-level entries' : 'keeps the first paths'
++  const exclusionNote = proGlob ? ' (skipping common build/dependency directories unless targeted by path or pattern)' : ''
+   const tool = defineTool({
+     name: 'glob',
+@@ -328,6 +333,7 @@
+       retirement: 'The glob tool is no longer available. Its guidance no longer applies.',
+     },
+-    description: 'Find files, not directories, whose paths match a glob pattern, including hidden and ignored files. '
+-      + `Returns up to ${caps.maxResults} paths in modification-time order; a larger result ${overCapDescription} `
++    description: 'Find files, not directories, whose paths match a glob pattern, including hidden and ignored files'
++      + `${exclusionNote}. `
++      + `Returns up to ${effectiveCaps.maxResults} paths in modification-time order; a larger result ${overCapDescription} `
+       + 'and reports where the complete list was saved.',
+     parameters: {
+@@ -361,14 +367,17 @@
+       render: (_args, value) => [{
+         type: 'text',
+-        text: withPartialDiagnostics(renderGlobPaths(value.paths, caps, value.root), value.incomplete),
++        text: withPartialDiagnostics(renderGlobPaths(value.paths, effectiveCaps, value.root), value.incomplete),
+       }],
+       presentationMeta: (_args, value) => {
+-        const page = globCardPage(value.paths, caps, value.root)
+-        return globSearchMeta({ items: page.items, truncated: page.truncated, seen: value.paths.length }, caps.maxMetaBytes)
++        const page = globCardPage(value.paths, effectiveCaps, value.root)
++        return globSearchMeta({ items: page.items, truncated: page.truncated, seen: value.paths.length }, effectiveCaps.maxMetaBytes)
+       },
+     },
+     async execute(args, exec) {
+       const input = parseGlobArgs(args)
+-      const argv = buildGlobCommand(input)
++      const workdir = proGlob && exec.host === undefined && !exec.signal.aborted && input.path !== undefined && isAbsolute(input.path)
++        ? (exec.agent === undefined ? process.cwd() : await ctx.workingDirectory.ensure(exec.agent, exec.signal))
++        : undefined
++      const argv = buildGlobCommand(input, { excludeCommonDirs: proGlob, workdir })
+       const run = exec.host === undefined
+         ? await runRipgrep(ctx, exec, 'glob', argv, caps.rawOutputMaxBytes, caps.graceMs, caps.stderrMaxBytes)
+@@ -396,5 +405,5 @@
+     if (value === undefined) return decision
+     const paths = value.paths
+-    if (paths.length <= caps.maxResults) return decision
++    if (paths.length <= effectiveCaps.maxResults) return decision
+     const spillRef = await trySaveFormattedResult(ctx, exec, 'glob-results.txt', paths.join('\n'))
+     return {
+@@ -402,5 +411,5 @@
+       content: [{
+         type: 'text',
+-        text: withPartialDiagnostics(renderGlobPaths(paths, caps, value.root, spillRef), value.incomplete),
++        text: withPartialDiagnostics(renderGlobPaths(paths, effectiveCaps, value.root, spillRef), value.incomplete),
+       }],
+       ...decision.additionalContexts !== undefined ? { additionalContexts: decision.additionalContexts } : {},

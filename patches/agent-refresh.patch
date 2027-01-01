@@ -1,0 +1,16 @@
+Index: listing-cache.ts
+===================================================================
+--- listing-cache.ts
++++ listing-cache.ts
+@@ -1,3 +1,4 @@
+ /** Credential-scoped `/models` cache with single-flight loads, background refresh, and last-known-good retention. */
++import { withoutAgentBudget } from '../../dsh-base/agent-budget.js'
+ import { createHash } from 'node:crypto'
+ import { deadline, MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+@@ -178,5 +179,5 @@
+         this.pending.delete(run)
+         if (this.inflight === run) this.inflight = undefined
+-        if (generation === this.generation) this.schedule(settings)
++        if (generation === this.generation) withoutAgentBudget(() => this.schedule(settings))
+       })
+     this.inflight = run

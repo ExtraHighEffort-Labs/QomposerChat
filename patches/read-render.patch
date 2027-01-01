@@ -1,0 +1,39 @@
+Index: read-render.ts
+===================================================================
+--- read-render.ts
++++ read-render.ts
+@@ -6,4 +6,5 @@
+  */
+ 
++import { createReadLines } from '@deepseek-ai/dsh-util-values'
+ import { FsError } from '@deepseek-ai/dsh-fs'
+ 
+@@ -57,5 +58,5 @@
+ 
+ interface WindowAccumulator {
+-  lines: FileTextLine[]
++  lines: ReturnType<typeof createReadLines>
+   totalLines: number
+   outputBytes: number
+@@ -64,5 +65,5 @@
+ 
+ function newAccumulator(): WindowAccumulator {
+-  return { lines: [], totalLines: 0, outputBytes: 0, truncatedByBytes: false }
++  return { lines: createReadLines(), totalLines: 0, outputBytes: 0, truncatedByBytes: false }
+ }
+ 
+@@ -91,5 +92,5 @@
+   }
+   acc.outputBytes += bytes
+-  acc.lines.push({ number: acc.totalLines, text })
++  acc.lines.append(acc.totalLines, text)
+ }
+ 
+@@ -102,6 +103,6 @@
+     throw new FsError(`offset ${request.offset} is out of range for "${displayPath}" (${acc.totalLines} lines)`, 'FS_NOT_FOUND')
+   }
+-  return { lines: acc.lines, totalLines: acc.totalLines, truncatedByBytes: acc.truncatedByBytes }
++  return { lines: acc.lines.finish(), totalLines: acc.totalLines, truncatedByBytes: acc.truncatedByBytes }
+ }
+ 
+ /**

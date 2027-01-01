@@ -1,0 +1,160 @@
+#root dialog.ocmp-dialog {
+  --ocmp-pad:clamp(.875rem,3vi,1.5rem);
+  box-sizing:border-box;
+  margin:auto;
+  padding:0;
+  inline-size:min(60rem,100% - 24px);
+  max-inline-size:none;
+  max-block-size:92dvh;
+  overflow:auto;
+  color:var(--orbit-ink);
+  color-scheme:light;
+  font:400 .875rem/1.5 var(--dsw-font-family);
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+#root dialog.ocmp-dialog[open] { display:flex; flex-direction:column; }
+#root dialog.ocmp-dialog:modal { overscroll-behavior:contain; }
+body[data-ds-dark-theme] #root dialog.ocmp-dialog { color-scheme:dark; }
+.ocmp-dialog::backdrop {
+  overflow:hidden;
+  overscroll-behavior:contain;
+}
+#root .ocmp-row { display:flex; align-items:center; gap:.5rem .75rem; flex-wrap:wrap; }
+#root .ocmp-bar { padding-inline:var(--ocmp-pad); }
+#root .ocmp-bar h1 { margin:0; margin-inline-end:auto; }
+#root .ocmp-bar form { margin:0; }
+#root .ocmp-run button { border-color:var(--orbit-line); white-space:normal; }
+#root .ocmp-dialog button.ocmp-primary { background:var(--qc-action); color:var(--qc-on-action); padding-inline:.875rem; }
+#root .ocmp-dialog button.ocmp-primary:focus-visible { outline-color:var(--qc-on-action); outline-offset:-4px; }
+#root .ocmp-dialog .ocmp-error { margin:.875rem var(--ocmp-pad) 0; }
+#root .ocmp-dialog :is(.ocmp-error,.ocmp-danger,.ocmp-remove,[data-state="failed"]) { color:var(--oc-bad); }
+#root .ocmp-dialog :is(.ocmp-add,[data-state="passed"]) { color:var(--oc-good); }
+#root .ocmp-dialog [data-state="running"] { color:var(--orbit-accent); }
+#root .ocmp-dialog .ocmp-warn { color:var(--oc-warn); }
+#root .ocmp-body {
+  container:ocmp / inline-size;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scroll-padding-block:1rem;
+  padding:1rem var(--ocmp-pad) var(--ocmp-pad);
+  user-select:text;
+}
+#root .ocmp-body > :is(.ocmp-warn,.ocmp-picker) { margin:0 0 .875rem; }
+#root :is(.ocmp-empty,.ocmp-run) :is(h2,h3,p,dl,dd,ul) { margin:0; }
+#root .ocmp-run h2 { margin-inline-end:auto; font-size:1.0625rem; letter-spacing:-.02em; }
+#root .ocmp-run h3 { font-size:.9375rem; }
+#root :is(.ocmp-empty,.ocmp-run) :is(p,dt,small) { font-size:.8125rem; color:var(--orbit-secondary); }
+#root .ocmp-run :is(h2,h3,strong,th) { font-weight:600; }
+#root .ocmp-run small { display:block; font-weight:400; }
+#root .ocmp-cancel, #root .ocmp-cancel .ocmp-row { margin-block-start:.5rem; }
+#root .ocmp-run code { font:.8125rem/1.5 var(--ds-font-family-code,monospace); white-space:pre-wrap; user-select:all; }
+#root .ocmp-run .ocmp-budget {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.65fr) minmax(0,1fr);
+  gap:1px;
+  overflow:clip;
+  background:var(--orbit-line);
+  border:1px solid var(--orbit-line);
+  margin-block:.875rem;
+  border-radius:12px;
+}
+#root .ocmp-budget > div { padding:.625rem .875rem; background:var(--orbit-page); }
+#root .ocmp-budget dd { font-size:1.0625rem; font-weight:680; letter-spacing:-.02em; }
+#root .ocmp-budget dd small { letter-spacing:normal; }
+#root .ocmp-budget progress { margin-block-start:.5rem; }
+#root .ocmp-results {
+  overflow:auto;
+  max-block-size:min(50dvh,28rem);
+  border:1px solid var(--orbit-line);
+  border-radius:12px;
+  font-size:.8125rem;
+}
+#root .ocmp-results table { inline-size:100%; border-spacing:0; border-collapse:separate; }
+#root .ocmp-results :is(th,td) { padding:.625rem; vertical-align:top; text-align:start; }
+#root .ocmp-results thead th { overflow-wrap:normal; }
+#root .ocmp-results thead {
+  position:sticky;
+  inset-block-start:0;
+  z-index:1;
+  background:var(--orbit-page);
+  color:var(--orbit-secondary);
+}
+#root .ocmp-results tbody th { position:sticky; inset-inline-start:0; background:var(--orbit-surface); }
+#root .ocmp-results tbody tr + tr > * { border-block-start:1px solid var(--orbit-line); }
+#root .ocmp-results .ocmp-column { display:none; }
+#root .ocmp-run > section { margin-block:1rem; }
+#root .ocmp-variant { padding-block:.375rem; border-block-end:1px solid var(--orbit-line); }
+#root .ocmp-variant summary strong { color:var(--orbit-ink); font-size:.875rem; }
+#root .ocmp-variant p[dir] { padding-inline-start:1rem; padding-block-end:.375rem; }
+#root .ocmp-run p[dir] { white-space:pre-wrap; color:var(--orbit-ink); }
+#root .ocmp-run summary {
+  cursor:pointer;
+  min-block-size:2rem;
+  line-height:2rem;
+  inline-size:fit-content;
+  color:var(--orbit-accent);
+  font-weight:550;
+  font-size:.8125rem;
+}
+#root .ocmp-run details ul { padding-inline-start:1.25rem; }
+#root .ocmp-run .ocmp-stages { padding:0; margin-block-start:.375rem; list-style:none; }
+#root .ocmp-stages li {
+  display:grid;
+  align-items:center;
+  grid-template-columns:1.25fr .9fr .8fr 1.9fr 9rem;
+  gap:.25rem .75rem;
+  padding-block:.375rem;
+  font-size:.8125rem;
+  color:var(--orbit-secondary);
+}
+#root .ocmp-stages button { justify-self:end; color:var(--orbit-accent); }
+#root .ocmp-run .ocmp-advice { background:var(--orbit-page); border:1px solid var(--orbit-line); border-radius:12px; padding:.75rem .875rem; }
+#root .ocmp-advice h3 { margin-block-end:.25rem; }
+#root .ocmp-run .ocmp-choice { margin-block-end:0; }
+#root .ocmp-choice .ocmp-row { margin-block-start:.625rem; }
+#root .ocmp-row select {
+  box-sizing:border-box;
+  flex:1 1 14rem;
+  min-inline-size:0;
+  max-inline-size:100%;
+  padding:.4375rem .625rem;
+  color:var(--orbit-ink);
+  background:var(--orbit-surface);
+  font:inherit;
+  border:1px solid var(--orbit-input);
+  border-radius:9px;
+}
+#root .ocmp-dialog :is(select,summary,.ocmp-results):focus-visible {
+  outline:2px solid var(--orbit-accent);
+  outline-offset:2px;
+}
+@container ocmp (inline-size < 48rem) {
+  #root .ocmp-results thead { display:none; }
+  #root .ocmp-results :is(table,tbody,tr,th) { display:block; }
+  #root .ocmp-results tbody th { inset-block-start:0; background:var(--orbit-page); }
+  #root .ocmp-results tbody tr td {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,2fr);
+    gap:.625rem;
+    padding-block:.3125rem;
+    border:0;
+  }
+  #root .ocmp-results .ocmp-column { display:block; color:var(--orbit-secondary); }
+  #root .ocmp-results td div { text-align:end; }
+  #root .ocmp-stages li { display:flex; flex-wrap:wrap; border-block-start:1px solid var(--orbit-line); }
+  #root .ocmp-stages button { margin-inline-start:auto; }
+  #root .ocmp-run .ocmp-budget { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (hover:hover) {
+  #root .ocmp-run button:enabled:hover { background:var(--orbit-soft); }
+  #root .ocmp-dialog button.ocmp-primary:enabled:hover { background:var(--qc-action-hover); }
+  #root .ocmp-run summary:hover { text-decoration:underline; }
+}
+@media (pointer:coarse) {
+  #root :is(.ocmp-run,.ocmp-picker) :is(button,summary,select) {
+    min-block-size:48px;
+  }
+  #root .ocmp-row select { font-size:max(1rem,16px); }
+  #root .ocmp-run summary { line-height:3rem; }
+}
