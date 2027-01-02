@@ -1,5 +1,7 @@
 # Remote access and updates
 
+Using the Windows installer? See [update or remove the Windows app](24-windows-installation.md#update-roll-back-or-uninstall). The managed server instructions below apply to a separate source deployment.
+
 QomposerChat web can reconnect to the same desktop from a laptop, remember
 the active chat and switch between verified local releases. Set
 `DSH_PRO_REMOTE=on` in the **desktop web launcher** to enable the additional
@@ -22,7 +24,7 @@ lifetime is 30 days. A new launch link replaces the previous launch link
 when the server restarts. An existing valid browser login can survive that
 restart. QomposerChat's tab recovery saves neither the link nor a browser login.
 
-**Settings → General → Manage devices** opens the native **Remote
+**Settings â†’ General â†’ Manage devices** opens the native **Remote
 connection** page. Choose **Sign out** for the other browser, check the
 target and confirm. The current browser cannot revoke itself here. Check
 the reported result before assuming a sign-out succeeded.
@@ -60,7 +62,7 @@ Pattern checks are heuristic. Avoid entering secrets into drafts.
 
 ## Install
 
-Open **Settings → General → Devices and installation** in the browser on
+Open **Settings â†’ General â†’ Devices and installation** in the browser on
 the device you want to use. Choose **Install QomposerChat** if offered, or
 follow the instructions shown for that browser. Installation needs the
 browser's own confirmation. The standalone window opens the deployment's
@@ -82,7 +84,7 @@ directory that does not meet the private-directory checks.
 
 The following Windows example runs from the QomposerChat checkout. Use
 your supported Node installation and preserve your existing launcher
-settings, including any Phase 1–3 switches. Build and test in the offline
+settings, including any Phase 1â€“3 switches. Build and test in the offline
 copy before staging. Staging copies local files and verifies their names,
 sizes and SHA-256 digests. It does not publish or activate a new server.
 
@@ -118,7 +120,7 @@ never a launch candidate and does not reserve the final build name.
 
 ## Update or roll back
 
-1. In **Settings → General → Server updates**, refresh the status. Check
+1. In **Settings â†’ General â†’ Server updates**, refresh the status. Check
    both build identifiers. Availability reflects local staging only.
 2. Finish active work and close running terminals. Queued prompts, active
    agents, delegated jobs and native background jobs also block a restart.

@@ -220,6 +220,33 @@ export async function inspectRelease(dir) {
   return record;
 }
 
+// Stream bounded batches in stable order. Apply the same link,
+// identity and mid-copy mutation checks as a managed desktop release.
+export async function visitRuntime(dir, visit) {
+  const entries = await inventory(dir);
+  const stamp = await releaseId(entries);
+  const files = entries.filter(e => !e.dir && !e.generated && e.name !== '.pro-source');
+  files.sort((a,b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+  for (let i=0; i<files.length;) {
+    const batch=[];
+    let bytes=0;
+    while (i<files.length && batch.length<32 && bytes<16*1024*1024) {
+      const file=files[i++];
+      if (/(^|\/)(?:\.env|\.npmrc|\.git|[^/]*\.log)(?:$|\/)/i.test(file.name))
+        throw Error('Unexpected local files in the runtime. Package a clean offline build.');
+      batch.push(file);
+      bytes+=file.size;
+    }
+    await each(batch, async file => { file.data = await read(file, handle => handle.readFile()); });
+    for (const file of batch) {
+      await visit(file.name, file.data);
+      file.data = undefined;
+    }
+  }
+  await verify(entries);
+  return stamp;
+}
+
 export async function stageRelease(source,pool) {
   const owner = identity(await directory(pool));
   const entries = await inventory(source);

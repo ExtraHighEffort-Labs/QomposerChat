@@ -1,1 +1,8 @@
 *.patch text eol=lf whitespace=-blank-at-eol
+# Preserve the exact upstream Node.js notice in the Windows archive.
+assets/node-LICENSE.txt text eol=lf whitespace=-space-before-tab
+# Windows release assets are hashed as bytes, including their line endings.
+install.ps1 text eol=crlf
+bin/qomposerchat.ps1 text eol=crlf
+bin/qomposerchat.cmd text eol=crlf
+bin/qomposerchat.mjs text eol=lf

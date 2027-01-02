@@ -152,6 +152,8 @@ include('upstream',version);
 include('appVersion',appVersion);
 include('src/release-version.js',read(join(project,'src/release-version.js')));
 include('builder',read(join(project,'scripts/build.js')));
+for (const file of ['install.ps1','bin/qomposerchat.mjs','bin/qomposerchat.ps1','bin/qomposerchat.cmd'])
+  include(file,read(join(project,file)));
 include('scripts/outline-mux.js',read(join(project,'scripts/outline-mux.js')));
 const outline = read(join(project,'src/outline-wire.js'));
 include('src/outline-wire.js',outline);
@@ -185,36 +187,47 @@ for (const file of ['pro.js','features.js','recovery.js','fold.js','failure-reco
   'adaptive.js','adaptive-policy.js','adaptive-transport.js','performance.js','performance-route.js',
   'review.js','review-actions.js','review-task.js','review-route.js','review-followup.js','restore.js','project-checks.js',
   'demo.js','demo-target.js','demo-store.js','demo-runner.js','demo-desktop.py','demo-browser.js',
-  'checkpoints.js','changes.js','verification.js','verify-rules.js']) {
+  'checkpoints.js','checkpoint-commands.js','changes.js','verification.js','verify-rules.js']) {
   const source = join(project,'src',file);
   include(file,read(source));
   copyFileSync(source,output(join(base,file)));
 }
-// The standalone copy cannot rely on the checkout's node_modules. Copy
-// the pinned driver with its license and assets, never a browser or cache.
-const driver='playwright-core';
-const driverSource=join(project,'node_modules',driver);
-const expected=manifest.dependencies[driver];
-if (!/^\d+\.\d+\.\d+$/.test(expected) || realpathSync(driverSource)!==driverSource ||
-    JSON.parse(read(join(driverSource,'package.json'))).version!==expected) throw Error('Unexpected browser driver');
-function copyDriver(dir,relativePath) {
+// Resolve these next to dsh-base even after moving the runtime off the build
+// machine. Only copy pinned production packages, never a nested install.
+function copyPackage(dir,relativePath) {
   const target=output(relativePath);
   mkdirSync(target,{recursive:true});
-  if (realpathSync(target)!==target) throw Error('Unexpected driver destination');
+  if (realpathSync(target)!==target) throw Error('Unexpected package destination');
   for (const entry of readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name<b.name?-1:1)) {
     if (entry.name.startsWith('.') || entry.name==='node_modules') continue;
     const source=join(dir,entry.name), file=join(relativePath,entry.name);
-    if (entry.isDirectory()) copyDriver(source,file);
+    if (entry.isDirectory()) copyPackage(source,file);
     else if (entry.isFile()) {
       const data=readFileSync(source);
-      include(file,data);
+      include(file,createHash('sha256').update(data).digest('hex'));
       writeFileSync(output(file),data);
-    } else throw Error('Unexpected driver link');
+    } else throw Error('Unexpected link in '+file);
   }
 }
-const driverModules=join(base,'node_modules');
-mkdirSync(output(driverModules),{recursive:true});
-copyDriver(driverSource,join(driverModules,driver));
+const modules=join(base,'node_modules');
+mkdirSync(output(modules),{recursive:true});
+function vendor(name, expected=manifest.dependencies[name]) {
+  const source=join(project,'node_modules',name);
+  if (realpathSync.native(source)!==source || !/^\d+\.\d+\.\d+$/.test(expected)) throw Error('Unexpected dependency: '+name);
+  const pkg=JSON.parse(read(join(source,'package.json')));
+  if (pkg.name!==name || pkg.version!==expected || Object.keys(pkg.dependencies??{}).length)
+    throw Error('Review runtime dependencies for '+name);
+  if (name.startsWith('@')) mkdirSync(output(join(modules,name.split('/')[0])),{recursive:true});
+  copyPackage(source,join(modules,name));
+  return pkg;
+}
+vendor('playwright-core');
+vendor('typescript');
+const parser=vendor('@ast-grep/napi');
+if (process.platform==='win32' && process.arch==='x64') {
+  const binding='@ast-grep/napi-win32-x64-msvc';
+  vendor(binding,parser.optionalDependencies[binding]);
+}
 const intelligence = join(base, 'intelligence');
 mkdirSync(join(runtime, intelligence), { recursive: true });
 for (const { file, patched, helper } of patches) {

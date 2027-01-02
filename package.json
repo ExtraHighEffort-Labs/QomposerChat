@@ -1,6 +1,6 @@
 {
   "name": "qomposerchat",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "license": "MIT",
   "private": true,
   "bin": {
@@ -13,6 +13,7 @@
   },
   "scripts": {
     "build": "node scripts/build.js",
+    "package:win": "node scripts/package-release.js",
     "doctor": "node scripts/qomposerchat.js --doctor",
     "bench:hygiene": "node bench/hygiene.js",
     "bench:policy": "node bench/policy-latency.js",
